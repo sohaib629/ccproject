@@ -14,7 +14,7 @@
 set -euo pipefail
 source "$(dirname "$0")/backup-common.sh"
 
-KEEP="${KEEP:-7}"
+KEEP="${KEEP:-14}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 NAME="stocksync-$STAMP"
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
