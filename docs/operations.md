@@ -51,7 +51,11 @@ kubectl -n stocksync get pods -l app.kubernetes.io/name=api -o wide -w
 kubectl -n stocksync top pods
 
 # terminal 2: run the load (brew install k6)
-BASE_URL=https://stocksync.online DEMO_PASSWORD='<demo password>' k6 run tests/load/hpa-load.js
+BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' k6 run tests/load/hpa-load.js
+
+# the run reported in the README (p95 529 ms, 0.09% errors, 2 -> 5 replicas):
+BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' \
+  VUS=15 LOGIN_RATE=1 HOLD=5m k6 run tests/load/hpa-load.js
 ```
 
 Tunables: `VUS` (default 40), `LOGIN_RATE` (logins/second, default 4), `HOLD`
@@ -84,7 +88,7 @@ which averages CPU over time.
 ## 2. Continuous deployment: GitHub Actions → DOCR → DOKS
 
 ```
-PR opened ──► CI (4 required checks) ──► merge to main
+PR opened ──► CI (5 required checks) ──► merge to main
                                               │
                               CI runs again on main ── green ──► CD (.github/workflows/cd.yml)
                                                                    1. build api, frontend, backup (linux/amd64)
@@ -143,7 +147,7 @@ DOCR_REGISTRY=stocksync-sohaib ./k8s/deploy.sh doks <earlier-commit>
 | What | `pg_dump` custom format (compressed) of the `stocksync` database |
 | When | CronJob `db-backup`, nightly at 03:00 Toronto time |
 | Where | DigitalOcean Spaces bucket `stocksync-backups`, folder `postgres/` (outside the cluster) |
-| Kept | newest **7** (older ones are deleted by the job) |
+| Kept | newest **14**: nightly plus one before each deploy (older ones are deleted by the job) |
 | Credentials | a Spaces key **limited to that one bucket**, mounted from the Secret `spaces-credentials`; the job gets only the DB password, not the JWT key |
 | Code | `backup/` (image `stocksync-backup`), `k8s/overlays/doks/backup.yaml` |
 
@@ -202,7 +206,7 @@ the bucket key.)
    taken, pick another and change `S3_BUCKET` in `backup.yaml`.)
 2. **Spaces Object Storage → Access Keys** → *Create access key* → **Limited
    access** → bucket `stocksync-backups`, permission **Read/Write/Delete**
-   (delete is needed for the 7-backup retention).
+   (delete is needed for the 14-backup retention).
 3. Save both halves in git-ignored files and create the Secret:
    ```bash
    printf '%s' '<access key>' > secrets/spaces_access_key.txt
@@ -226,6 +230,7 @@ volume. Every later schema or data change is a numbered file in
 |---|---|
 | `001_distribution_centre.sql` | location `kind` (`store`/`warehouse`), the distribution centre WH and its two users, opening stock, and a trigger: sales only at stores, supplier deliveries only at the DC |
 | `002_catalogue_100_products.sql` | 88 more products (100 in total) with opening stock at all three locations |
+| `003_admin_management.sql` | `users.token_version` (password reset or deactivation ends existing sessions) and the append-only `admin_audit` table for product and account changes |
 
 **Runner:** `backend/src/migrate.js` (`node src/migrate.js`).
 

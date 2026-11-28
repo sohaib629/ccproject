@@ -2,7 +2,7 @@
 
 **Live application:** https://stocksync.online
 **Repository:** https://github.com/sohaib629/ccproject
-**Video demo:** [Download the demo (MP4, 16 MB)](https://github.com/sohaib629/ccproject/raw/main/docs/demo/StockSync_Demo.mp4) · in the repo at `docs/demo/StockSync_Demo.mp4` (see [Section 12](#12-video-demo))
+**Video demo:** [Download the demo (MP4, 16 MB)](https://github.com/sohaib629/ccproject/raw/main/docs/demo/StockSync_Demo.mp4) · in the repo at `docs/demo/StockSync_Demo.mp4` (see [Video Demo](#video-demo))
 
 ![CI](https://github.com/sohaib629/ccproject/actions/workflows/ci.yml/badge.svg)
 
@@ -230,8 +230,9 @@ locks.
 
 ## 6. User Guide
 
-Open **https://stocksync.online** and sign in with a demo account. The demo
-password and one-click sign-in buttons are shown on the login page.
+Open **https://stocksync.online** and sign in with a demo account. All demo
+accounts use the password **`StockSync!2026`** (also shown on the login page, with
+one-click sign-in buttons).
 
 | Role | Email address | Location |
 |---|---|---|
@@ -325,7 +326,7 @@ data; `docker compose down -v` resets it.
 | Integration suite, 73 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test` |
 | Smoke test (13 checks) | `./tests/smoke-day1.sh` |
 | Last-unit race (20 buyers, 1 unit) | `node tests/concurrency-test.mjs` |
-| Load test for the HPA | `BASE_URL=… DEMO_PASSWORD=… k6 run tests/load/hpa-load.js` |
+| Load test for the HPA (the run in Section 5.3) | `BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' VUS=15 LOGIN_RATE=1 HOLD=5m k6 run tests/load/hpa-load.js` |
 | Integrity checks | `docker compose exec -T db psql -U stocksync -d stocksync < database/checks.sql` |
 
 The smoke and race scripts accept `API_URL=…`. The test harness refuses any database
@@ -363,6 +364,14 @@ docs/        kubernetes, deployment, operations, testing
 
 The API routes are listed with their access rules on the System page and in
 `backend/src/lib/routeCatalog.js`.
+
+### 7.6 Credentials
+
+No shared credentials are needed to run StockSync. The local database password and
+JWT secret are generated with the `openssl` commands in Section 7.2, and the demo
+accounts' password is given in Section 6. Production secrets (database, JWT,
+Spaces and DigitalOcean keys) are never committed and are not needed to reproduce
+the system.
 
 ---
 
@@ -503,6 +512,13 @@ deployment, documentation, and coordination.
   available, the database is not. Nightly backups could lose up to a day of changes.
 - A client that times out and retries a sale could record it twice; idempotency keys
   would fix this.
+- Each backup's verification manifest is taken just after `pg_dump`, not from the
+  same snapshot, so a write in between could make a valid backup fail the restore
+  test (a false alarm, never a silent loss). Writing the manifest inside the dump's
+  snapshot would remove this.
+- The demo accounts, including the administrator, share a public password so that
+  anyone can try the system; anyone could also change the demo data. Nightly
+  backups allow it to be restored.
 - The JWT lives in `sessionStorage`; an httpOnly cookie would resist XSS better but
   needs CSRF protection. The strict CSP reduces the risk.
 
@@ -516,7 +532,7 @@ did fail, and that is how the system improved.
 
 ---
 
-## 12. Video Demo
+## Video Demo
 
 **[▶ Download and watch the demo (4:55, MP4, 16 MB)](https://github.com/sohaib629/ccproject/raw/main/docs/demo/StockSync_Demo.mp4)**
 

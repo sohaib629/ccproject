@@ -33,7 +33,7 @@ Browser ──HTTPS──► stocksync.online (DigitalOcean DNS, A record)
 | Storage | PVC → DigitalOcean Volume (`do-block-storage`, default storage class) |
 | DNS | DigitalOcean DNS for `stocksync.online` (nameservers delegated from Namecheap) |
 | Monitoring | Resource alerts on all worker nodes (CPU, memory, disk) by tag `k8s:<cluster-id>`; external uptime check on `/api/health` with down and TLS-expiry alerts (`monitoring/setup-alerts.sh`) |
-| Backups | Spaces bucket `stocksync-backups` (nyc3): nightly `pg_dump`, newest 7 kept, bucket-scoped key ([operations.md](operations.md)) |
+| Backups | Spaces bucket `stocksync-backups` (nyc3): nightly `pg_dump` plus one before each deploy, newest 14 kept, bucket-scoped key ([operations.md](operations.md)) |
 | Deployment | GitHub Actions CD on every merge to `main` ([operations.md](operations.md)) |
 
 The same base manifests run on minikube and DOKS. The `doks` overlay adds the
@@ -66,8 +66,8 @@ and `DEPLOY_ENV=doks`.
   the browser's IP to the Gateway, so the login rate limit counts attempts per
   load-balancer/Gateway source rather than per user. Acceptable at this scale;
   PROXY protocol or an HTTP (regional) load balancer would fix it.
-- **Cost while running**: about US$2/day (2 nodes, load balancer, registry, 1 GiB
-  volume). Delete the cluster, load balancer and volume when the project is graded.
+- **Cost while running**: about US$4.20/day (2 nodes, high-availability control
+  plane, load balancer, registry, Spaces and 1 GiB volume, plus tax). Delete the cluster, load balancer and volume when the project is graded.
 
 ## Teardown (after grading)
 
