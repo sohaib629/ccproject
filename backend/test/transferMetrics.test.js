@@ -58,3 +58,32 @@ test("rejected requests and dispatches do not count", async () => {
   assert.equal(await count("requested"), requested0 + 1, "only the valid request counted");
   assert.equal(await count("dispatched"), dispatched0);
 });
+
+test("receiving and cancelling each count once", async () => {
+  const [received0, cancelled0] = [await count("received"), await count("cancelled")];
+
+  const toReceive = (await request(1)).body.transfer;
+  await api.post(`/api/transfers/${toReceive.id}/dispatch`, { token: tok.managerDT });
+  const received = await api.post(`/api/transfers/${toReceive.id}/receive`, { token: tok.staffNY });
+  assert.equal(received.status, 200);
+  assert.equal(await count("received"), received0 + 1);
+
+  const toCancel = (await request(1)).body.transfer;
+  const cancelled = await api.post(`/api/transfers/${toCancel.id}/cancel`, { token: tok.managerDT });
+  assert.equal(cancelled.status, 200);
+  assert.equal(await count("cancelled"), cancelled0 + 1);
+});
+
+test("a second receive or cancel on a finished transfer does not count", async () => {
+  const t = (await request(1)).body.transfer;
+  await api.post(`/api/transfers/${t.id}/dispatch`, { token: tok.managerDT });
+  await api.post(`/api/transfers/${t.id}/receive`, { token: tok.staffNY });
+  const [received0, cancelled0] = [await count("received"), await count("cancelled")];
+
+  const again = await api.post(`/api/transfers/${t.id}/receive`, { token: tok.staffNY });
+  assert.equal(again.status, 409);
+  const cancelAfter = await api.post(`/api/transfers/${t.id}/cancel`, { token: tok.managerDT });
+  assert.equal(cancelAfter.status, 409);
+  assert.equal(await count("received"), received0);
+  assert.equal(await count("cancelled"), cancelled0);
+});

@@ -72,6 +72,7 @@ router.post("/:id/dispatch", async (req, res) => {
 router.post("/:id/receive", async (req, res) => {
   const { id: transferId } = parse(idParam, req.params);
   const transfer = await inventory.receiveTransfer(req.user, transferId);
+  metrics.transfersTotal.inc({ state: "received" });
   req.log.info({ transferId }, "transfer received");
   res.json({ transfer });
 });
@@ -81,6 +82,7 @@ router.post("/:id/cancel", async (req, res) => {
   const { id: transferId } = parse(idParam, req.params);
   const { reason } = parse(z.object({ reason: optionalText }), req.body ?? {});
   const transfer = await inventory.cancelTransfer(req.user, transferId, reason);
+  metrics.transfersTotal.inc({ state: "cancelled" });
   req.log.info({ transferId }, "transfer cancelled");
   res.json({ transfer });
 });
