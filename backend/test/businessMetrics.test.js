@@ -4,13 +4,13 @@ const assert = require("node:assert/strict");
 const h = require("./helpers/setup");
 const { register } = require("../src/lib/metrics");
 
-let server, api, staffDT, MBA;
+let server, api, staffDT, staffNY, MBA;
 
 before(async () => {
   await h.resetDatabase();
   server = await h.startServer();
   api = h.apiClient(server.baseUrl);
-  staffDT = await api.login("staff.dt@stocksync.dev");
+  [staffDT, staffNY] = await Promise.all([api.login("staff.dt@stocksync.dev"), api.login("staff.ny@stocksync.dev")]);
   MBA = await h.ids("DT", "LAP-MBA13-M4"); // seeded with 5 units at Downtown
 });
 
@@ -25,8 +25,9 @@ async function value(name, labels = {}) {
   return series?.value ?? 0;
 }
 
-const sell = (quantity) =>
-  api.post("/api/sales", { token: staffDT, body: { storeId: MBA.storeId, productId: MBA.productId, quantity } });
+const sell = (quantity, token = staffDT) =>
+  api.post("/api/sales", { token, body: { storeId: MBA.storeId, productId: MBA.productId, quantity } });
+const failed = (code) => value("stocksync_sales_failed_total", { code });
 
 test("a committed sale increments sales_completed by exactly 1", async () => {
   const before = await value("stocksync_sales_completed_total");
@@ -38,4 +39,19 @@ test("a rolled-back sale (OUT_OF_STOCK) does not increment sales_completed", asy
   const before = await value("stocksync_sales_completed_total");
   assert.equal((await sell(50)).status, 409);
   assert.equal(await value("stocksync_sales_completed_total"), before);
+});
+
+test("failed sales are counted by error code, and successes are not", async () => {
+  const [outOfStock, forbidden, badRequest] = await Promise.all(["OUT_OF_STOCK", "FORBIDDEN", "BAD_REQUEST"].map(failed));
+
+  assert.equal((await sell(50)).status, 409); // not enough units
+  assert.equal((await sell(1, staffNY)).status, 403); // another store's staff
+  assert.equal((await sell(0)).status, 400); // invalid quantity
+  assert.equal((await sell(1)).status, 201); // success: no failure counted
+
+  assert.equal(await failed("OUT_OF_STOCK"), outOfStock + 1);
+  assert.equal(await failed("FORBIDDEN"), forbidden + 1);
+  assert.equal(await failed("BAD_REQUEST"), badRequest + 1);
+  const { values } = await register.getSingleMetric("stocksync_sales_failed_total").get();
+  assert.deepEqual(values.map((v) => v.labels.code).sort(), ["BAD_REQUEST", "FORBIDDEN", "OUT_OF_STOCK"]);
 });

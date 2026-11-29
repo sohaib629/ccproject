@@ -33,4 +33,12 @@ const salesCompletedTotal = new client.Counter({
   registers: [register],
 });
 
-module.exports = { client, register, httpRequestsTotal, httpRequestDuration, salesCompletedTotal };
+// `code` is the API's fixed error code (OUT_OF_STOCK, FORBIDDEN, ...) or INTERNAL: a short list from the code, never user data.
+const salesFailedTotal = new client.Counter({
+  name: "stocksync_sales_failed_total",
+  help: "Sales rejected or failed (nothing committed), by error code",
+  labelNames: ["code"],
+  registers: [register],
+});
+
+module.exports = { client, register, httpRequestsTotal, httpRequestDuration, salesCompletedTotal, salesFailedTotal };

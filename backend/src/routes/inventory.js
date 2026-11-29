@@ -7,6 +7,7 @@ const { parse } = require("../lib/validate");
 const { z, id, quantity, optionalText, requiredReason } = require("../lib/schemas");
 const inventory = require("../services/inventory");
 const metrics = require("../lib/metrics");
+const { AppError, fromPgError } = require("../lib/errors");
 
 const router = Router();
 // authenticate is applied per route (not router.use) because this router is
@@ -22,8 +23,16 @@ const saleOrRestock = z.object({
 // POST /api/sales  { storeId, productId, quantity, note? }   (any role, own store)
 // 201 on success; 409 OUT_OF_STOCK if not enough units remain.
 router.post("/sales", authenticate, async (req, res) => {
-  const input = parse(saleOrRestock, req.body);
-  const sale = await inventory.recordSale(req.user, input);
+  let sale;
+  try {
+    const input = parse(saleOrRestock, req.body);
+    sale = await inventory.recordSale(req.user, input);
+  } catch (err) {
+    // Same code the client receives (see the central error handler in app.js); rethrow so the response is unchanged.
+    const code = err instanceof AppError ? err.code : (fromPgError(err)?.code ?? "INTERNAL");
+    metrics.salesFailedTotal.inc({ code });
+    throw err;
+  }
   metrics.salesCompletedTotal.inc(); // recordSale has committed by the time it returns
   req.log.info({ sale }, "sale recorded");
   res.status(201).json({ sale });
