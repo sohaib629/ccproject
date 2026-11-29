@@ -25,4 +25,12 @@ const httpRequestDuration = new client.Histogram({
   registers: [register],
 });
 
-module.exports = { client, register, httpRequestsTotal, httpRequestDuration };
+// Business metrics. Incremented only after the service call returns, i.e. after COMMIT,
+// so a rolled-back operation is never counted.
+const salesCompletedTotal = new client.Counter({
+  name: "stocksync_sales_completed_total",
+  help: "Sales committed to the database",
+  registers: [register],
+});
+
+module.exports = { client, register, httpRequestsTotal, httpRequestDuration, salesCompletedTotal };

@@ -6,6 +6,7 @@ const { authenticate, requireRole } = require("../middleware/auth");
 const { parse } = require("../lib/validate");
 const { z, id, quantity, optionalText, requiredReason } = require("../lib/schemas");
 const inventory = require("../services/inventory");
+const metrics = require("../lib/metrics");
 
 const router = Router();
 // authenticate is applied per route (not router.use) because this router is
@@ -23,6 +24,7 @@ const saleOrRestock = z.object({
 router.post("/sales", authenticate, async (req, res) => {
   const input = parse(saleOrRestock, req.body);
   const sale = await inventory.recordSale(req.user, input);
+  metrics.salesCompletedTotal.inc(); // recordSale has committed by the time it returns
   req.log.info({ sale }, "sale recorded");
   res.status(201).json({ sale });
 });
