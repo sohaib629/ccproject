@@ -59,6 +59,7 @@ const adjustment = z.object({
 router.post("/adjustments", authenticate, requireRole("manager", "admin"), async (req, res) => {
   const input = parse(adjustment, req.body);
   const result = await inventory.recordAdjustment(req.user, input);
+  metrics.adjustmentsCompletedTotal.inc();
   req.log.info({ adjustment: result }, "adjustment recorded");
   res.status(201).json({ adjustment: result });
 });

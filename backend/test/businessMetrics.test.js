@@ -86,3 +86,15 @@ test("a committed restock counts; a rejected one (store, not the distribution ce
   assert.equal(rejected.status, 409); // WRONG_LOCATION_TYPE
   assert.equal(await value("stocksync_restocks_completed_total"), before + 1);
 });
+
+test("a committed adjustment counts; a rejected one (staff may not adjust) does not", async () => {
+  const managerDT = await api.login("manager.dt@stocksync.dev");
+  const body = { storeId: MBA.storeId, productId: MBA.productId, change: 1, reason: "Metrics test" };
+  const before = await value("stocksync_adjustments_completed_total");
+
+  assert.equal((await api.post("/api/adjustments", { token: managerDT, body })).status, 201);
+  assert.equal(await value("stocksync_adjustments_completed_total"), before + 1);
+
+  assert.equal((await api.post("/api/adjustments", { token: staffDT, body })).status, 403);
+  assert.equal(await value("stocksync_adjustments_completed_total"), before + 1);
+});

@@ -39,6 +39,12 @@ const restocksCompletedTotal = new client.Counter({
   registers: [register],
 });
 
+const adjustmentsCompletedTotal = new client.Counter({
+  name: "stocksync_adjustments_completed_total",
+  help: "Manual stock adjustments (corrections) committed to the database",
+  registers: [register],
+});
+
 // `code` is the API's fixed error code (OUT_OF_STOCK, FORBIDDEN, ...) or INTERNAL: a short list from the code, never user data.
 const salesFailedTotal = new client.Counter({
   name: "stocksync_sales_failed_total",
@@ -57,5 +63,5 @@ const transfersTotal = new client.Counter({
 
 module.exports = {
   client, register, httpRequestsTotal, httpRequestDuration, salesCompletedTotal, salesFailedTotal, transfersTotal,
-  restocksCompletedTotal,
+  restocksCompletedTotal, adjustmentsCompletedTotal,
 };
