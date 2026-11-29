@@ -115,6 +115,28 @@ services:
     networks:
       - app-network
 
+  # Optional monitoring (local only): docker compose --profile monitoring up -d
+  # A plain "docker compose up" does not start it.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: ["monitoring"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      # Localhost only: this UI has no login.
+      - "127.0.0.1:${PROMETHEUS_HOST_PORT:-9090}:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-network
+
 secrets:
   db_password:
     file: ./secrets/db_password.txt
@@ -123,6 +145,7 @@ secrets:
 
 volumes:
   db-data:
+  prometheus-data:
 
 networks:
   app-network:
