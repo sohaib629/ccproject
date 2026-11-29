@@ -39,6 +39,24 @@ new promClient.Gauge({
   },
 });
 
+new promClient.Gauge({
+  name: "stocksync_db_pool_waiting_requests",
+  help: "Requests queued waiting for a free DB connection (non-zero means the pool is saturated)",
+  registers: [register],
+  collect() {
+    this.set(pool.waitingCount);
+  },
+});
+
+new promClient.Gauge({
+  name: "stocksync_db_pool_max_connections",
+  help: "Configured maximum size of this pod's DB pool (DB_POOL_MAX)",
+  registers: [register],
+  collect() {
+    this.set(config.db.poolMax);
+  },
+});
+
 /**
  * Run `work(client)` inside a single database transaction.
  * Commits if `work` resolves, rolls back if it throws, and always releases the

@@ -63,3 +63,8 @@ test("DB pool gauge reports total and idle connections", async () => {
   assert.ok(total >= 1, `expected an open connection, got ${total}`);
   assert.ok(idle >= 0 && idle <= total, `idle ${idle} must be within total ${total}`);
 });
+
+test("DB pool gauges report the configured maximum and queued requests", async () => {
+  assert.equal(await value("stocksync_db_pool_max_connections"), h.config.db.poolMax);
+  assert.equal(await value("stocksync_db_pool_waiting_requests"), 0, "nothing is queued when the API is idle");
+});
