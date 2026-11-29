@@ -42,6 +42,7 @@ router.post("/sales", authenticate, async (req, res) => {
 router.post("/restocks", authenticate, async (req, res) => {
   const input = parse(saleOrRestock, req.body);
   const restock = await inventory.recordRestock(req.user, input);
+  metrics.restocksCompletedTotal.inc();
   req.log.info({ restock }, "restock recorded");
   res.status(201).json({ restock });
 });

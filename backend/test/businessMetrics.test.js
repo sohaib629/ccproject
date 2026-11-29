@@ -68,3 +68,21 @@ test("DB pool gauges report the configured maximum and queued requests", async (
   assert.equal(await value("stocksync_db_pool_max_connections"), h.config.db.poolMax);
   assert.equal(await value("stocksync_db_pool_waiting_requests"), 0, "nothing is queued when the API is idle");
 });
+
+test("a committed restock counts; a rejected one (store, not the distribution centre) does not", async () => {
+  const staffWH = await api.login("staff.wh@stocksync.dev");
+  const wh = await h.ids("WH", "CON-PS5-SLIM");
+  const before = await value("stocksync_restocks_completed_total");
+
+  const ok = await api.post("/api/restocks", {
+    token: staffWH, body: { storeId: wh.storeId, productId: wh.productId, quantity: 4 },
+  });
+  assert.equal(ok.status, 201);
+  assert.equal(await value("stocksync_restocks_completed_total"), before + 1);
+
+  const rejected = await api.post("/api/restocks", {
+    token: staffDT, body: { storeId: MBA.storeId, productId: MBA.productId, quantity: 4 },
+  });
+  assert.equal(rejected.status, 409); // WRONG_LOCATION_TYPE
+  assert.equal(await value("stocksync_restocks_completed_total"), before + 1);
+});
