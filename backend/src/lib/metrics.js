@@ -61,6 +61,10 @@ const transfersTotal = new client.Counter({
   registers: [register],
 });
 
+// Create the known label values at 0 so Prometheus sees 0 -> 1 on the first event (rate()/increase() miss a series' first increment).
+for (const code of ["OUT_OF_STOCK", "BAD_REQUEST", "NOT_FOUND", "FORBIDDEN", "INTERNAL"]) salesFailedTotal.inc({ code }, 0);
+for (const state of ["requested", "dispatched", "received", "cancelled"]) transfersTotal.inc({ state }, 0);
+
 module.exports = {
   client, register, httpRequestsTotal, httpRequestDuration, salesCompletedTotal, salesFailedTotal, transfersTotal,
   restocksCompletedTotal, adjustmentsCompletedTotal,

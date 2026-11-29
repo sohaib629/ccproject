@@ -24,3 +24,12 @@ test("GET /metrics serves Prometheus text outside /api, without auth", async () 
     await server.close();
   }
 });
+
+test("labelled business counters exist at 0 from startup, so the first event is visible to rate()", async () => {
+  const { values: failed } = await register.getSingleMetric("stocksync_sales_failed_total").get();
+  assert.ok(failed.some((v) => v.labels.code === "OUT_OF_STOCK"));
+  const { values: transfers } = await register.getSingleMetric("stocksync_transfers_total").get();
+  for (const state of ["requested", "dispatched", "received", "cancelled"]) {
+    assert.ok(transfers.some((v) => v.labels.state === state), state);
+  }
+});

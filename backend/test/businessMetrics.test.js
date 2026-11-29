@@ -53,7 +53,7 @@ test("failed sales are counted by error code, and successes are not", async () =
   assert.equal(await failed("FORBIDDEN"), forbidden + 1);
   assert.equal(await failed("BAD_REQUEST"), badRequest + 1);
   const { values } = await register.getSingleMetric("stocksync_sales_failed_total").get();
-  assert.deepEqual(values.map((v) => v.labels.code).sort(), ["BAD_REQUEST", "FORBIDDEN", "OUT_OF_STOCK"]);
+  assert.deepEqual(values.map((v) => v.labels.code).sort(), ["BAD_REQUEST", "FORBIDDEN", "INTERNAL", "NOT_FOUND", "OUT_OF_STOCK"]); // the pre-created codes only: no new label from these requests
 });
 
 test("DB pool gauge reports total and idle connections", async () => {
