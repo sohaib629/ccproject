@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const config = require("./config");
 const logger = require("./lib/logger");
 const { AppError, fromPgError } = require("./lib/errors");
+const httpMetrics = require("./middleware/httpMetrics");
 
 const healthRoutes = require("./routes/health");
 const metricsRoutes = require("./routes/metrics");
@@ -38,7 +39,7 @@ function createApp() {
         return id;
       },
       // Probes hit these every few seconds; keep them out of the logs.
-      autoLogging: { ignore: (req) => ["/health", "/ready", "/api/health"].includes(req.url) },
+      autoLogging: { ignore: (req) => ["/health", "/ready", "/api/health", "/metrics"].includes(req.url) },
     }),
   );
 
@@ -47,6 +48,8 @@ function createApp() {
     res.setHeader("X-Instance", config.instance);
     next();
   });
+
+  app.use(httpMetrics);
 
   app.use(healthRoutes);
   app.use(metricsRoutes);
