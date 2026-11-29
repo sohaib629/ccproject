@@ -6,6 +6,7 @@ const { parse } = require("../lib/validate");
 const { forbidden } = require("../lib/errors");
 const { z, id, quantity, optionalText } = require("../lib/schemas");
 const inventory = require("../services/inventory");
+const metrics = require("../lib/metrics");
 
 const router = Router();
 router.use(authenticate);
@@ -53,6 +54,7 @@ router.get("/:id", async (req, res) => {
 router.post("/", async (req, res) => {
   const input = parse(newTransfer, req.body);
   const transfer = await inventory.requestTransfer(req.user, input);
+  metrics.transfersTotal.inc({ state: "requested" }); // the service has committed by the time it returns
   req.log.info({ transferId: transfer.id }, "transfer requested");
   res.status(201).json({ transfer });
 });
@@ -61,6 +63,7 @@ router.post("/", async (req, res) => {
 router.post("/:id/dispatch", async (req, res) => {
   const { id: transferId } = parse(idParam, req.params);
   const transfer = await inventory.dispatchTransfer(req.user, transferId);
+  metrics.transfersTotal.inc({ state: "dispatched" });
   req.log.info({ transferId }, "transfer dispatched");
   res.json({ transfer });
 });

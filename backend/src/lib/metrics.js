@@ -41,4 +41,14 @@ const salesFailedTotal = new client.Counter({
   registers: [register],
 });
 
-module.exports = { client, register, httpRequestsTotal, httpRequestDuration, salesCompletedTotal, salesFailedTotal };
+// One counter for the whole transfer lifecycle; `state` is one of requested | dispatched | received | cancelled.
+const transfersTotal = new client.Counter({
+  name: "stocksync_transfers_total",
+  help: "Transfer state changes committed to the database, by new state",
+  labelNames: ["state"],
+  registers: [register],
+});
+
+module.exports = {
+  client, register, httpRequestsTotal, httpRequestDuration, salesCompletedTotal, salesFailedTotal, transfersTotal,
+};
