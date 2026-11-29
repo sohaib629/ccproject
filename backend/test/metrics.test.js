@@ -9,3 +9,18 @@ test("registry renders default process metrics in Prometheus text format", async
   assert.match(text, /^# TYPE nodejs_eventloop_lag_seconds gauge/m);
   assert.equal(register.contentType.startsWith("text/plain"), true);
 });
+
+test("GET /metrics serves Prometheus text outside /api, without auth", async () => {
+  const { startServer } = require("./helpers/setup");
+  const server = await startServer();
+  try {
+    const res = await fetch(`${server.baseUrl}/metrics`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get("content-type"), /^text\/plain/);
+    assert.match(await res.text(), /^# TYPE process_cpu_user_seconds_total counter/m);
+    // Under /api there is no metrics route, so it is a 404.
+    assert.equal((await fetch(`${server.baseUrl}/api/metrics`)).status, 404);
+  } finally {
+    await server.close();
+  }
+});

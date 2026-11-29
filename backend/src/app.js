@@ -8,6 +8,7 @@ const logger = require("./lib/logger");
 const { AppError, fromPgError } = require("./lib/errors");
 
 const healthRoutes = require("./routes/health");
+const metricsRoutes = require("./routes/metrics");
 const authRoutes = require("./routes/auth");
 const storeRoutes = require("./routes/stores");
 const userRoutes = require("./routes/users");
@@ -48,6 +49,7 @@ function createApp() {
   });
 
   app.use(healthRoutes);
+  app.use(metricsRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/stores", storeRoutes);
   app.use("/api/users", userRoutes);
