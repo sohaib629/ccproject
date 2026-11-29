@@ -55,3 +55,11 @@ test("failed sales are counted by error code, and successes are not", async () =
   const { values } = await register.getSingleMetric("stocksync_sales_failed_total").get();
   assert.deepEqual(values.map((v) => v.labels.code).sort(), ["BAD_REQUEST", "FORBIDDEN", "OUT_OF_STOCK"]);
 });
+
+test("DB pool gauge reports total and idle connections", async () => {
+  await h.sql("SELECT 1"); // make sure the pool has opened at least one connection
+  const total = await value("stocksync_db_pool_connections", { state: "total" });
+  const idle = await value("stocksync_db_pool_connections", { state: "idle" });
+  assert.ok(total >= 1, `expected an open connection, got ${total}`);
+  assert.ok(idle >= 0 && idle <= total, `idle ${idle} must be within total ${total}`);
+});

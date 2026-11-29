@@ -2,6 +2,7 @@
 const { Pool, types } = require("pg");
 const config = require("./config");
 const logger = require("./lib/logger");
+const { client: promClient, register } = require("./lib/metrics");
 
 // BIGINT (e.g. stock_movements.id) arrives as a string by default because it can
 // exceed JavaScript's safe integer range. Our ids never get near 2^53, so parse
@@ -24,6 +25,18 @@ const pool = new Pool({
 // rescheduled). Log it; the pool drops that client and opens a fresh one later.
 pool.on("error", (err) => {
   logger.error({ err }, "idle PostgreSQL client error");
+});
+
+// Pool gauges for Prometheus, read from the pool at scrape time. "in use" = total - idle.
+new promClient.Gauge({
+  name: "stocksync_db_pool_connections",
+  help: "Open DB connections in this API pod's pool, by state (total or idle)",
+  labelNames: ["state"],
+  registers: [register],
+  collect() {
+    this.set({ state: "total" }, pool.totalCount);
+    this.set({ state: "idle" }, pool.idleCount);
+  },
 });
 
 /**
