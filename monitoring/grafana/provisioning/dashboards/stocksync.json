@@ -275,6 +275,74 @@
       }
     },
     {
+      "type": "stat",
+      "title": "Alerts firing",
+      "description": "Prometheus alert rules currently firing (API down, server errors, high latency, DB pool saturated). Details: localhost:9090/alerts. No notifications are sent.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "None",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      }
+    },
+    {
       "type": "timeseries",
       "title": "Requests per second by status",
       "description": "2xx = success. 4xx = rejected by the API (bad input, not logged in, out of stock); some is normal. 5xx = server fault.",
@@ -378,11 +446,11 @@
           "sort": "desc"
         }
       },
-      "id": 6,
+      "id": 7,
       "gridPos": {
-        "x": 8,
+        "x": 12,
         "y": 1,
-        "w": 16,
+        "w": 12,
         "h": 8
       },
       "datasource": {
@@ -494,7 +562,7 @@
           "sort": "desc"
         }
       },
-      "id": 7,
+      "id": 8,
       "gridPos": {
         "x": 0,
         "y": 9,
@@ -589,7 +657,7 @@
           "sort": "desc"
         }
       },
-      "id": 8,
+      "id": 9,
       "gridPos": {
         "x": 12,
         "y": 9,
@@ -606,7 +674,7 @@
       "title": "Business activity (counted only after the database commits)",
       "collapsed": false,
       "panels": [],
-      "id": 9,
+      "id": 10,
       "gridPos": {
         "x": 0,
         "y": 17,
@@ -705,7 +773,7 @@
       },
       "interval": "1m",
       "maxDataPoints": 1440,
-      "id": 10,
+      "id": 11,
       "gridPos": {
         "x": 0,
         "y": 18,
@@ -770,7 +838,7 @@
           "valueSize": 22
         }
       },
-      "id": 11,
+      "id": 12,
       "gridPos": {
         "x": 10,
         "y": 18,
@@ -873,7 +941,7 @@
       },
       "interval": "1m",
       "maxDataPoints": 1440,
-      "id": 12,
+      "id": 13,
       "gridPos": {
         "x": 14,
         "y": 18,
@@ -890,7 +958,7 @@
       "title": "Transfers and database",
       "collapsed": false,
       "panels": [],
-      "id": 13,
+      "id": 14,
       "gridPos": {
         "x": 0,
         "y": 26,
@@ -1010,7 +1078,7 @@
       },
       "interval": "1m",
       "maxDataPoints": 1440,
-      "id": 14,
+      "id": 15,
       "gridPos": {
         "x": 0,
         "y": 27,
@@ -1105,7 +1173,7 @@
           "sort": "desc"
         }
       },
-      "id": 15,
+      "id": 16,
       "gridPos": {
         "x": 12,
         "y": 27,
@@ -1163,7 +1231,7 @@
         "graphMode": "none",
         "textMode": "value"
       },
-      "id": 16,
+      "id": 17,
       "gridPos": {
         "x": 20,
         "y": 27,
