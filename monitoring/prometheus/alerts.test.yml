@@ -1,0 +1,140 @@
+# Unit tests for alerts.yml: fake metric history in, expected alerts out. No running stack needed.
+# Run: docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/prometheus:v3.5.0 test rules /p/alerts.test.yml
+rule_files:
+  - alerts.yml
+evaluation_interval: 15s
+
+tests:
+  # --- API down ---
+  - interval: 15s
+    input_series:
+      - series: 'up{job="stocksync-api", instance="api:3000"}'
+        values: "1 1 0x15"          # up for 30 s, then down
+    alert_rule_test:
+      - {eval_time: 1m, alertname: StockSyncApiDown, exp_alerts: []}   # down < 1 min: still pending
+      - eval_time: 3m
+        alertname: StockSyncApiDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: stocksync-api, instance: "api:3000"}
+            exp_annotations:
+              summary: "StockSync API is down"
+              description: "Prometheus has not been able to scrape api:3000 for over 1 minute."
+
+  - name: a restart under a minute does not fire API down
+    interval: 15s
+    input_series:
+      - series: 'up{job="stocksync-api", instance="api:3000"}'
+        values: "1 1 0 0 1 1 1 1 1 1 1 1"
+    alert_rule_test:
+      - {eval_time: 2m, alertname: StockSyncApiDown, exp_alerts: []}
+
+  # --- server error rate (>= 5 errors AND > 5% of requests, for 2 min) ---
+  - name: an outage (almost every request fails) fires
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{status_class="5xx"}'
+        values: "0+10x40"           # 40 errors/min
+      - series: 'http_requests_total{status_class="2xx"}'
+        values: "0+1x40"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: StockSyncHighServerErrorRate
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: "StockSync API is returning server errors"
+              description: "More than 5% of requests (and at least 5) failed with a 5xx in the last 5 minutes."
+
+  - name: one stray error at low traffic does not fire
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{status_class="5xx"}'
+        values: "0 0 0 1+0x40"      # a single 5xx = 100% of traffic in a quiet period
+      - series: 'http_requests_total{status_class="2xx"}'
+        values: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+    alert_rule_test:
+      - {eval_time: 8m, alertname: StockSyncHighServerErrorRate, exp_alerts: []}
+
+  - name: a few errors on a busy API (under 5%) does not fire
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{status_class="5xx"}'
+        values: "0+1x40"            # 4 errors/min
+      - series: 'http_requests_total{status_class="2xx"}'
+        values: "0+100x40"          # 400 ok/min  -> ~1% errors
+    alert_rule_test:
+      - {eval_time: 8m, alertname: StockSyncHighServerErrorRate, exp_alerts: []}
+
+  # --- latency (p95 > 1 s with >= 20 requests, for 5 min) ---
+  - name: every request taking 1-5 s fires
+    interval: 15s
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{le="1"}'
+        values: "0x60"
+      - series: 'http_request_duration_seconds_bucket{le="5"}'
+        values: "0+5x60"
+      - series: 'http_request_duration_seconds_bucket{le="+Inf"}'
+        values: "0+5x60"
+      - series: 'http_request_duration_seconds_count'
+        values: "0+5x60"
+    alert_rule_test:
+      - {eval_time: 4m, alertname: StockSyncHighLatency, exp_alerts: []}       # slow, but not for 5 min yet
+      - eval_time: 12m
+        alertname: StockSyncHighLatency
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "StockSync API is slow"
+              description: "95% latency has been above 1 s for 5 minutes (currently 4.8s)."
+
+  - name: fast requests do not fire
+    interval: 15s
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{le="1"}'
+        values: "0+5x60"
+      - series: 'http_request_duration_seconds_bucket{le="+Inf"}'
+        values: "0+5x60"
+      - series: 'http_request_duration_seconds_count'
+        values: "0+5x60"
+    alert_rule_test:
+      - {eval_time: 12m, alertname: StockSyncHighLatency, exp_alerts: []}
+
+  - name: slow requests at very low traffic (< 20 in 5 min) do not fire
+    interval: 15s
+    input_series:
+      - series: 'http_request_duration_seconds_bucket{le="1"}'
+        values: "0x60"
+      - series: 'http_request_duration_seconds_bucket{le="5"}'
+        values: "0+0.1x60"          # ~2 requests per 5 min
+      - series: 'http_request_duration_seconds_bucket{le="+Inf"}'
+        values: "0+0.1x60"
+      - series: 'http_request_duration_seconds_count'
+        values: "0+0.1x60"
+    alert_rule_test:
+      - {eval_time: 12m, alertname: StockSyncHighLatency, exp_alerts: []}
+
+  # --- DB pool saturation (requests waiting for 2 min) ---
+  - name: requests queuing for minutes fires; a brief queue does not
+    interval: 15s
+    input_series:
+      - series: 'stocksync_db_pool_waiting_requests{instance="api:3000"}'
+        values: "0 0 3x20"
+      - series: 'stocksync_db_pool_waiting_requests{instance="api2:3000"}'
+        values: "0x20 2 2 0x10"
+    alert_rule_test:
+      - {eval_time: 1m, alertname: StockSyncDbPoolSaturated, exp_alerts: []}
+      - eval_time: 4m
+        alertname: StockSyncDbPoolSaturated
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "StockSync API is waiting for database connections"
+              description: "3 request(s) have been queuing for a DB connection for 2 minutes: the pool (DB_POOL_MAX) is too small or the database is slow."
+
+  - name: a short queue under 2 minutes does not fire
+    interval: 15s
+    input_series:
+      - series: 'stocksync_db_pool_waiting_requests{instance="api:3000"}'
+        values: "0 0 3 3 3 0x20"
+    alert_rule_test:
+      - {eval_time: 5m, alertname: StockSyncDbPoolSaturated, exp_alerts: []}
