@@ -39,3 +39,13 @@ groups:
         annotations:
           summary: "StockSync API is slow"
           description: "95% latency has been above 1 s for 5 minutes (currently {{ $value | humanizeDuration }})."
+
+      # Every pool connection busy and requests queuing, for 2 minutes straight (a momentary queue during a burst is normal).
+      - alert: StockSyncDbPoolSaturated
+        expr: sum(stocksync_db_pool_waiting_requests) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "StockSync API is waiting for database connections"
+          description: "{{ $value }} request(s) have been queuing for a DB connection for 2 minutes: the pool (DB_POOL_MAX) is too small or the database is slow."
