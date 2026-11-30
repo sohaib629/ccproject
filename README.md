@@ -12,11 +12,11 @@ ECE1779: Introduction to Cloud Computing, Fall 2026, final project report.
 
 ## 1. Team Information
 
-| Name | Student number | Email |
-|---|---|---|
-| Sohaib Anwar | 1013959619 | sohaib.anwar@utoronto.ca |
-| Rayyan Zaman | 1007647986 | rayyan.zaman@mail.utoronto.ca |
-| Yiheyis Debru Ameha | 1010796925 | yiheyis.ameha@mail.utoronto.ca |
+| Name                | Student number | Email                          |
+| ------------------- | -------------- | ------------------------------ |
+| Sohaib Anwar        | 1013959619     | sohaib.anwar@utoronto.ca       |
+| Rayyan Zaman        | 1007647986     | rayyan.zaman@mail.utoronto.ca  |
+| Yiheyis Debru Ameha | 1010796925     | yiheyis.ameha@mail.utoronto.ca |
 
 ---
 
@@ -86,18 +86,18 @@ catalogue (100 products) and stock are synthetic.
 
 ## 4. Technical Stack
 
-| Layer | Technology | Why |
-|---|---|---|
-| Frontend | **React 19** + Vite 8, served by `nginx-unprivileged` (non-root) | Simple SPA; calls the relative path `/api`, so one build works everywhere |
-| Backend | **Node.js 24, Express 5**, `pg` (raw SQL), zod, bcryptjs, jsonwebtoken, helmet, express-rate-limit, pino | Stateless REST API; raw SQL keeps transaction behaviour explicit |
-| Database | **PostgreSQL 18** + numbered migrations | Constraints, triggers, row locks and transactions provide the guarantees |
-| Containers | **Docker**, multi-stage images for `linux/amd64` | Same images on a Mac (M3) and in the cloud |
-| Local orchestration | **Docker Compose** with secrets, healthchecks, a named volume and a migration service | One command starts the full stack |
-| Kubernetes | **minikube** locally, **DOKS** (1.37) in the cloud, **Kustomize** base + overlays | One set of manifests for every environment |
-| Ingress / TLS | **DOKS managed Gateway API** (Cilium) + **cert-manager** + **Let's Encrypt** | Replaces the retired Ingress NGINX; certificates declared in git, renewed automatically |
-| Cloud | **DigitalOcean**: DOKS, Container Registry, Volumes, Spaces, DNS, Monitoring | One provider for compute, storage, images, backups, DNS and alerts |
-| CI/CD | **GitHub Actions**: 5 required checks, automatic deployment after merge | Every change is tested and scanned before it reaches production |
-| Testing | `node:test` (**96 tests**), smoke test, concurrency race script, **k6** load test, Trivy | Tests prove correctness, not just that endpoints respond |
+| Layer               | Technology                                                                                               | Why                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Frontend            | **React 19** + Vite 8, served by `nginx-unprivileged` (non-root)                                         | Simple SPA; calls the relative path `/api`, so one build works everywhere               |
+| Backend             | **Node.js 24, Express 5**, `pg` (raw SQL), zod, bcryptjs, jsonwebtoken, helmet, express-rate-limit, pino | Stateless REST API; raw SQL keeps transaction behaviour explicit                        |
+| Database            | **PostgreSQL 18** + numbered migrations                                                                  | Constraints, triggers, row locks and transactions provide the guarantees                |
+| Containers          | **Docker**, multi-stage images for `linux/amd64`                                                         | Same images on a Mac (M3) and in the cloud                                              |
+| Local orchestration | **Docker Compose** with secrets, healthchecks, a named volume and a migration service                    | One command starts the full stack                                                       |
+| Kubernetes          | **minikube** locally, **DOKS** (1.37) in the cloud, **Kustomize** base + overlays                        | One set of manifests for every environment                                              |
+| Ingress / TLS       | **DOKS managed Gateway API** (Cilium) + **cert-manager** + **Let's Encrypt**                             | Replaces the retired Ingress NGINX; certificates declared in git, renewed automatically |
+| Cloud               | **DigitalOcean**: DOKS, Container Registry, Volumes, Spaces, DNS, Monitoring                             | One provider for compute, storage, images, backups, DNS and alerts                      |
+| CI/CD               | **GitHub Actions**: 5 required checks, automatic deployment after merge                                  | Every change is tested and scanned before it reaches production                         |
+| Testing             | `node:test` (**96 tests**), smoke test, concurrency race script, **k6** load test, Trivy                 | Tests prove correctness, not just that endpoints respond                                |
 
 ### Architecture
 
@@ -109,16 +109,16 @@ locks.
 
 ### Data model
 
-| Table | Purpose | Integrity rules |
-|---|---|---|
-| `stores` | 2 stores + 1 distribution centre | `kind` ∈ {store, warehouse}; unique code |
-| `users` | accounts with role, location, active flag | non-admins need a location; `token_version` ends sessions |
-| `products` | SKU, name, category, price, reorder threshold | unique SKU; deactivated, never deleted |
-| `stock` | quantity per product per location | unique `(store_id, product_id)`, `CHECK (quantity >= 0)` |
-| `transfers` | movements between locations | different source/destination, valid status transitions |
-| `stock_movements` | audit of every quantity change | **append-only** (trigger); sales only at stores, deliveries only at the DC (trigger) |
-| `admin_audit` | who changed which product or account | **append-only**; never stores passwords |
-| `schema_migrations` | applied migrations with SHA-256 | each migration runs once |
+| Table               | Purpose                                       | Integrity rules                                                                      |
+| ------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `stores`            | 2 stores + 1 distribution centre              | `kind` ∈ {store, warehouse}; unique code                                             |
+| `users`             | accounts with role, location, active flag     | non-admins need a location; `token_version` ends sessions                            |
+| `products`          | SKU, name, category, price, reorder threshold | unique SKU; deactivated, never deleted                                               |
+| `stock`             | quantity per product per location             | unique `(store_id, product_id)`, `CHECK (quantity >= 0)`                             |
+| `transfers`         | movements between locations                   | different source/destination, valid status transitions                               |
+| `stock_movements`   | audit of every quantity change                | **append-only** (trigger); sales only at stores, deliveries only at the DC (trigger) |
+| `admin_audit`       | who changed which product or account          | **append-only**; never stores passwords                                              |
+| `schema_migrations` | applied migrations with SHA-256               | each migration runs once                                                             |
 
 ---
 
@@ -251,15 +251,15 @@ Open **https://stocksync.online** and sign in with a demo account. All demo
 accounts use the password **`StockSync!2026`** (also shown on the login page, with
 one-click sign-in buttons).
 
-| Role | Email address | Location |
-|---|---|---|
-| Admin | admin@stocksync.dev | All locations |
-| Manager | manager.dt@stocksync.dev | Downtown Toronto |
-| Staff | staff.dt@stocksync.dev | Downtown Toronto |
-| Manager | manager.ny@stocksync.dev | North York |
-| Staff | staff.ny@stocksync.dev | North York |
+| Role    | Email address            | Location            |
+| ------- | ------------------------ | ------------------- |
+| Admin   | admin@stocksync.dev      | All locations       |
+| Manager | manager.dt@stocksync.dev | Downtown Toronto    |
+| Staff   | staff.dt@stocksync.dev   | Downtown Toronto    |
+| Manager | manager.ny@stocksync.dev | North York          |
+| Staff   | staff.ny@stocksync.dev   | North York          |
 | Manager | manager.wh@stocksync.dev | Distribution Centre |
-| Staff | staff.wh@stocksync.dev | Distribution Centre |
+| Staff   | staff.wh@stocksync.dev   | Distribution Centre |
 
 ![Login page](docs/screenshots/login.png)
 
@@ -286,8 +286,8 @@ see their own location; the administrator sees all.
 
 ![History](docs/screenshots/history.png)
 
-**Admin** (administrator only). *Products*: add, edit (with change history),
-deactivate/reactivate. *Users*: add, deactivate/reactivate, reset password.
+**Admin** (administrator only). _Products_: add, edit (with change history),
+deactivate/reactivate. _Users_: add, deactivate/reactivate, reset password.
 
 ![Admin: products](docs/screenshots/admin-products.png)
 ![Admin: users](docs/screenshots/admin-users.png)
@@ -299,23 +299,24 @@ footer of every page shows the running build.
 
 **What each role can do**
 
-| Action | Staff | Manager | Admin |
-|---|---|---|---|
-| View inventory, low stock | ✓ | ✓ | ✓ |
-| Sell (stores only) | own store | own store | any store |
-| Receive supplier delivery (DC only) | at the DC | at the DC | ✓ |
-| Adjust stock | | own location | any |
-| Request transfer | ✓ | ✓ | ✓ |
-| Dispatch / Receive transfer | receive (destination) | dispatch (source), receive | ✓ |
-| Cancel transfer | | either location's manager | ✓ |
-| View history | own location | own location | all |
-| Admin and System pages | | | ✓ |
+| Action                              | Staff                 | Manager                    | Admin     |
+| ----------------------------------- | --------------------- | -------------------------- | --------- |
+| View inventory, low stock           | ✓                     | ✓                          | ✓         |
+| Sell (stores only)                  | own store             | own store                  | any store |
+| Receive supplier delivery (DC only) | at the DC             | at the DC                  | ✓         |
+| Adjust stock                        |                       | own location               | any       |
+| Request transfer                    | ✓                     | ✓                          | ✓         |
+| Dispatch / Receive transfer         | receive (destination) | dispatch (source), receive | ✓         |
+| Cancel transfer                     |                       | either location's manager  | ✓         |
+| View history                        | own location          | own location               | all       |
+| Admin and System pages              |                       |                            | ✓         |
 
 ---
 
 ## 7. Development Guide
 
 ### 7.1 Prerequisites
+
 Docker Desktop, Node.js 24 (`nvm use` reads `.nvmrc`), git. For Kubernetes: `kubectl`
 and minikube. For the cloud: `doctl`.
 
@@ -338,13 +339,13 @@ data; `docker compose down -v` resets it.
 
 ### 7.3 Tests
 
-| What | Command |
-|---|---|
-| Integration suite, 96 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test` |
-| Smoke test (13 checks) | `./tests/smoke-day1.sh` |
-| Last-unit race (20 buyers, 1 unit) | `node tests/concurrency-test.mjs` |
-| Load test for the HPA (the run in Section 5.3) | `BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' VUS=15 LOGIN_RATE=1 HOLD=5m k6 run tests/load/hpa-load.js` |
-| Integrity checks | `docker compose exec -T db psql -U stocksync -d stocksync < database/checks.sql` |
+| What                                                            | Command                                                                                                                      |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Integration suite, 96 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test`                                                                                           |
+| Smoke test (13 checks)                                          | `./tests/smoke-day1.sh`                                                                                                      |
+| Last-unit race (20 buyers, 1 unit)                              | `node tests/concurrency-test.mjs`                                                                                            |
+| Load test for the HPA (the run in Section 5.3)                  | `BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' VUS=15 LOGIN_RATE=1 HOLD=5m k6 run tests/load/hpa-load.js` |
+| Integrity checks                                                | `docker compose exec -T db psql -U stocksync -d stocksync < database/checks.sql`                                             |
 
 The smoke and race scripts accept `API_URL=…`. The test harness refuses any database
 whose name does not end in `_test`. Details: [docs/testing.md](docs/testing.md).
@@ -395,20 +396,21 @@ the system.
 ## 8. Deployment
 
 ### 8.1 Live URL
+
 **https://stocksync.online**: DOKS cluster `stocksync`, region `nyc3`,
 Kubernetes 1.37, 2 × `s-2vcpu-4gb` nodes.
 
 ### 8.2 Cloud architecture
 
-| Component | DigitalOcean resource |
-|---|---|
-| Cluster | DOKS, VPC-native (required for the managed Gateway API) |
-| Images | Container Registry; tags are git commits; pulled with a registry Secret |
+| Component     | DigitalOcean resource                                                       |
+| ------------- | --------------------------------------------------------------------------- |
+| Cluster       | DOKS, VPC-native (required for the managed Gateway API)                     |
+| Images        | Container Registry; tags are git commits; pulled with a registry Secret     |
 | Ingress / TLS | Gateway API → Network Load Balancer; cert-manager + Let's Encrypt (HTTP-01) |
-| Storage | StatefulSet `postgres` with a PVC → DigitalOcean Volume |
-| Backups | Spaces bucket `stocksync-backups` |
-| DNS | DigitalOcean DNS for `stocksync.online` |
-| Monitoring | node alerts (by cluster tag), uptime check with down and TLS alerts |
+| Storage       | StatefulSet `postgres` with a PVC → DigitalOcean Volume                     |
+| Backups       | Spaces bucket `stocksync-backups`                                           |
+| DNS           | DigitalOcean DNS for `stocksync.online`                                     |
+| Monitoring    | node alerts (by cluster tag), uptime check with down and TLS alerts         |
 
 The same base manifests run on minikube and DOKS. The `doks` overlay only adds the
 Gateway, routes, certificate, backup CronJobs and registry pull Secret.
@@ -434,19 +436,20 @@ Design decisions and teardown: [docs/deployment.md](docs/deployment.md).
 
 ### 8.4 Verification in the cloud
 
-| Test | Result |
-|---|---|
-| HTTP → HTTPS, health through the whole chain | `301`; `{"status":"ready","database":"up","commit":…}` |
-| Smoke test against the live site | 13/13 (also run by every deployment) |
-| Last-unit race, 20 buyers | split across both API pods; exactly 1 sale, quantity 0, 1 audit row |
-| Persistence | data survives deleting `postgres-0` (DigitalOcean Volume) |
-| Auto-scaling (k6) | 2 → 5 replicas and back; p95 529 ms, 0.09% errors at ≈39 req/s |
-| Zero-downtime deploy | 0 failed requests during a rolling update |
-| Backup and restore | 14/14; the pre-migration backup restores exactly |
-| NetworkPolicy | unauthorized pod: timeout; API-labelled pod: connected |
-| Image scan | 0 fixable CRITICAL CVEs in all three images |
+| Test                                         | Result                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| HTTP → HTTPS, health through the whole chain | `301`; `{"status":"ready","database":"up","commit":…}`              |
+| Smoke test against the live site             | 13/13 (also run by every deployment)                                |
+| Last-unit race, 20 buyers                    | split across both API pods; exactly 1 sale, quantity 0, 1 audit row |
+| Persistence                                  | data survives deleting `postgres-0` (DigitalOcean Volume)           |
+| Auto-scaling (k6)                            | 2 → 5 replicas and back; p95 529 ms, 0.09% errors at ≈39 req/s      |
+| Zero-downtime deploy                         | 0 failed requests during a rolling update                           |
+| Backup and restore                           | 14/14; the pre-migration backup restores exactly                    |
+| NetworkPolicy                                | unauthorized pod: timeout; API-labelled pod: connected              |
+| Image scan                                   | 0 fixable CRITICAL CVEs in all three images                         |
 
 ### 8.5 Cost
+
 About **US$4.20/day** with 2 nodes (≈$1.80 nodes, ≈$1.40 high-availability control
 plane, ≈$0.50 load balancer, ≈$0.35 registry, Spaces and volume, plus tax). The
 cluster stays online through grading and is deleted afterwards.
@@ -455,9 +458,9 @@ cluster stays online through grading and is deleted afterwards.
 
 ## 9. AI Assistance & Verification
 
-AI tools assisted with frontend development and technical verification. Suggestions were
-reviewed and checked against application behaviour and provider documentation rather
-than accepted without testing.
+AI tools assisted with frontend development, the local monitoring setup, and technical
+verification. Suggestions were reviewed and checked against application behaviour and
+provider documentation rather than accepted without testing.
 
 - **Frontend verification**: We tested the Admin page, product and user actions,
   role-based access and account deactivation. Manual testing exposed a dialog layout
@@ -465,6 +468,13 @@ than accepted without testing.
 - **Technical checks**: The project was also validated using 96 automated tests, five CI
   checks, deployment smoke tests, concurrency and load testing, restore checks, and
   monitoring evidence.
+- **Monitoring (Prometheus + Grafana)**: An AI assistant helped design, write and test
+  the metrics, dashboard and alert rules. Every step was small, reviewed and committed
+  by a team member. It was checked with the backend tests, `promtool` tests of the alert
+  rules, live drills for alerts and browser screenshots of the dashboard. Two AI mistakes
+  were caught this way: the first bar panels used `increase()`, which undercounted
+  bursts (81 shown instead of 120), so they now use exact counter differences; and some
+  early failure drills used a client timeout shorter than the database pool wait.
 - **AI limitation identified**: An estimated cloud cost of about $65/month omitted the
   approximately $40/month DigitalOcean HA control-plane charge. We checked the actual
   billing page and provider documentation before deciding to keep the cluster running
@@ -559,6 +569,7 @@ GitHub does not preview files of this size in the browser, so the link above dow
 The video walks through the live system at https://stocksync.online in three parts.
 
 **1. The application**
+
 - **Inventory:** all 100 products with stock at the distribution centre and both stores;
   a sale at the Downtown store and a stock request to the distribution centre.
 - **Transfers:** the request moving through Requested → In Transit → Received.
@@ -569,6 +580,7 @@ The video walks through the live system at https://stocksync.online in three par
   integrity checks and the deployed commit.
 
 **2. Kubernetes from the terminal** ([`docs/demo/terminal-demo.sh`](docs/demo/terminal-demo.sh))
+
 - Connection to the DOKS cluster and its 2 nodes.
 - Running pods, the node each runs on, and their images tagged with the git commit;
   finished backup job pods.
@@ -580,6 +592,7 @@ The video walks through the live system at https://stocksync.online in three par
   requests returned 200 while the pods were replaced.
 
 **3. DigitalOcean and GitHub**
+
 - **DigitalOcean:** the cluster's nodes and pods, the container registry with the three
   images, the PostgreSQL volume, backups in Spaces, and monitoring (metrics, alerts and
   the uptime check).
