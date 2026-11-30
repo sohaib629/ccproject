@@ -26,6 +26,8 @@ function createApp() {
   app.disable("x-powered-by");
   app.set("trust proxy", config.trustProxy);
   app.use(helmet());
+  // Before the body parser, so requests it rejects (bad JSON, too large) are still counted.
+  app.use(httpMetrics);
   app.use(express.json({ limit: "100kb" }));
 
   // One log line per request, with a request id that is also returned to the
@@ -48,8 +50,6 @@ function createApp() {
     res.setHeader("X-Instance", config.instance);
     next();
   });
-
-  app.use(httpMetrics);
 
   app.use(healthRoutes);
   app.use(metricsRoutes);

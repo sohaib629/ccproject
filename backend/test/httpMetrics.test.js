@@ -28,6 +28,21 @@ test("counts requests by method, route template and status class, with latency",
   assert.match(text, /http_request_duration_seconds_bucket\{le="0\.005",method="GET"/);
 });
 
+test("counts requests rejected by the JSON body parser", async () => {
+  const count = async () => {
+    const m = (await scrape()).match(/http_requests_total\{method="POST",route="unmatched",status_class="4xx"\} (\d+)/);
+    return m ? Number(m[1]) : 0;
+  };
+  const before = await count();
+  const res = await fetch(`${server.baseUrl}/api/sales`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${admin}` },
+    body: "{not json",
+  });
+  assert.equal(res.status, 400);
+  assert.equal(await count(), before + 1);
+});
+
 test("labels never contain ids or raw URLs", async () => {
   // Check only the route label values: the rest of the output is full of numbers
   // (memory, timings) that can contain any digit sequence by chance.
