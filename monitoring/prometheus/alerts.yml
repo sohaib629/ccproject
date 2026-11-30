@@ -12,3 +12,16 @@ groups:
         annotations:
           summary: "StockSync API is down"
           description: "Prometheus has not been able to scrape {{ $labels.instance }} for over 1 minute."
+
+      # Both conditions, so one stray error at low traffic (= "100%") or a few errors on a busy API don't fire.
+      - alert: StockSyncHighServerErrorRate
+        expr: |
+          sum(increase(http_requests_total{status_class="5xx"}[5m])) >= 5
+          and
+          sum(rate(http_requests_total{status_class="5xx"}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "StockSync API is returning server errors"
+          description: "More than 5% of requests (and at least 5) failed with a 5xx in the last 5 minutes."
