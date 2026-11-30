@@ -70,8 +70,8 @@ export default function Inventory() {
       <div className="page-head">
         <h1>Inventory</h1>
         <div className="toolbar">
-          <input placeholder="Search name or SKU…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <input aria-label="Search products" placeholder="Search name or SKU…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">All categories</option>
             {allCategories.map((c) => <option key={c}>{c}</option>)}
           </select>

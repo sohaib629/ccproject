@@ -51,7 +51,7 @@ export default function Transfers() {
       <div className="page-head">
         <h1>Transfers</h1>
         <div className="toolbar">
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             <option value="requested">Requested</option>
             <option value="in_transit">In transit</option>
