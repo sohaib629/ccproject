@@ -43,7 +43,7 @@ defined in [`backend/src/lib/metrics.js`](../backend/src/lib/metrics.js) and [`b
 
 | Metric | Type | Labels | Meaning |
 |---|---|---|---|
-| `http_requests_total` | counter | method, route, status_class | API requests (`/health`, `/ready`, `/metrics` excluded) |
+| `http_requests_total` | counter | method, route, status_class | API requests (`/health`, `/ready`, `/api/health`, `/metrics` excluded) |
 | `http_request_duration_seconds` | histogram | method, route, status_class | time to answer a request |
 | `stocksync_sales_completed_total` | counter | | sales committed to the database |
 | `stocksync_sales_failed_total` | counter | code | sales rejected, by API error code (e.g. `OUT_OF_STOCK`) or `INTERNAL` |
@@ -136,4 +136,4 @@ an alarm. The 1 s latency threshold sits far above the measured local baseline (
 | `monitoring/prometheus/prometheus.yml` | scrape config |
 | `monitoring/prometheus/alerts.yml`, `alerts.test.yml` | alert rules and their unit tests |
 | `monitoring/grafana/provisioning/` | Grafana data source and dashboard |
-| `backend/test/metrics.test.js`, `httpMetrics.test.js`, `businessMetrics.test.js`, `transferMetrics.test.js` | backend tests for the metrics |
+| `backend/test/metrics.test.js`, `httpMetrics.test.js`, `businessMetrics.test.js`, `transferMetrics.test.js`, `monitoringConfig.test.js` | backend tests for the metrics, dashboard, alert rules and compose config |

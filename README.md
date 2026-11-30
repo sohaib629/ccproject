@@ -97,7 +97,7 @@ catalogue (100 products) and stock are synthetic.
 | Ingress / TLS       | **DOKS managed Gateway API** (Cilium) + **cert-manager** + **Let's Encrypt**                             | Replaces the retired Ingress NGINX; certificates declared in git, renewed automatically |
 | Cloud               | **DigitalOcean**: DOKS, Container Registry, Volumes, Spaces, DNS, Monitoring                             | One provider for compute, storage, images, backups, DNS and alerts                      |
 | CI/CD               | **GitHub Actions**: 5 required checks, automatic deployment after merge                                  | Every change is tested and scanned before it reaches production                         |
-| Testing             | `node:test` (**96 tests**), smoke test, concurrency race script, **k6** load test, Trivy                 | Tests prove correctness, not just that endpoints respond                                |
+| Testing             | `node:test` (**97 tests**), smoke test, concurrency race script, **k6** load test, Trivy                 | Tests prove correctness, not just that endpoints respond                                |
 
 ### Architecture
 
@@ -341,7 +341,7 @@ data; `docker compose down -v` resets it.
 
 | What                                                            | Command                                                                                                                      |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Integration suite, 96 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test`                                                                                           |
+| Integration suite, 97 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test`                                                                                           |
 | Smoke test (13 checks)                                          | `./tests/smoke-day1.sh`                                                                                                      |
 | Last-unit race (20 buyers, 1 unit)                              | `node tests/concurrency-test.mjs`                                                                                            |
 | Load test for the HPA (the run in Section 5.3)                  | `BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' VUS=15 LOGIN_RATE=1 HOLD=5m k6 run tests/load/hpa-load.js` |
@@ -465,7 +465,7 @@ provider documentation rather than accepted without testing.
 - **Frontend verification**: We tested the Admin page, product and user actions,
   role-based access and account deactivation. Manual testing exposed a dialog layout
   issue and a session-handling bug after password resets; both were corrected.
-- **Technical checks**: The project was also validated using 96 automated tests, five CI
+- **Technical checks**: The project was also validated using 97 automated tests, five CI
   checks, deployment smoke tests, concurrency and load testing, restore checks, and
   monitoring evidence.
 - **Monitoring (Prometheus + Grafana)**: An AI assistant helped design, write and test
