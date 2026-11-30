@@ -4,7 +4,7 @@
 
 | What | Command | Needs |
 |---|---|---|
-| Automated test suite (97 tests) | `cd backend && npm test` | `docker compose up -d db`, Node 24, `npm ci` once |
+| Automated test suite (98 tests) | `cd backend && npm test` | `docker compose up -d db`, Node 24, `npm ci` once |
 | Day 1 smoke test | `./tests/smoke-day1.sh` | full stack running |
 | Last-unit race against any deployment | `node tests/concurrency-test.mjs` (`API_URL=...` to target minikube/DOKS) | full stack running |
 | Database integrity checks | `docker compose exec -T db psql -U stocksync -d stocksync < database/checks.sql` | db running |

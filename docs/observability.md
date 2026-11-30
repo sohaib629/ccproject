@@ -123,6 +123,8 @@ an alarm. The 1 s latency threshold sits far above the measured local baseline (
 - Counts and latency are Prometheus estimates over time windows; exact figures are in the database (History page).
 - Alerts are visible only in Prometheus and Grafana; nobody is notified. If Prometheus itself is down, nothing fires.
 - Failed restocks and adjustments are not counted by error code (only sales are).
+- Each bar covers one dashboard interval: one minute up to about 24 hours of range, longer on wider ranges (a 7-day view
+  is about 7 minutes per bar), so on long ranges "per minute" panels show the count for that whole interval.
 - Not wired into CI or Kubernetes.
 
 ## Files
