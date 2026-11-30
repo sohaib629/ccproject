@@ -27,14 +27,15 @@ export default function Transfers() {
   useEffect(() => { load(); }, [load]);
 
   async function act(t, step) {
+    let body;
+    if (step === "cancel") {
+      const reason = window.prompt("Reason for cancelling (optional):");
+      if (reason === null) return; // pressing Cancel on the prompt means "don't cancel the transfer"
+      body = reason.trim() ? { reason: reason.trim() } : {};
+    }
     setBusyId(t.id);
     setError(null);
     try {
-      let body;
-      if (step === "cancel") {
-        const reason = window.prompt("Reason for cancelling (optional):") ?? undefined;
-        body = reason?.trim() ? { reason: reason.trim() } : {};
-      }
       await api(`/transfers/${t.id}/${step}`, { method: "POST", body });
       setNotice(`Transfer #${t.id} ${step === "dispatch" ? "dispatched" : step === "receive" ? "received" : "cancelled"}.`);
       await load();
