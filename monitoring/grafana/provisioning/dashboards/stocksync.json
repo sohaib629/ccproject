@@ -14,9 +14,22 @@
   },
   "panels": [
     {
+      "type": "row",
+      "title": "API traffic",
+      "collapsed": false,
+      "panels": [],
+      "id": 1,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
       "type": "stat",
       "title": "API status",
-      "description": "Is Prometheus able to scrape the API? (minimum across all API instances)",
+      "description": "Can Prometheus reach the API? (worst of all API instances)",
       "targets": [
         {
           "refId": "A",
@@ -69,24 +82,25 @@
           ]
         },
         "colorMode": "background",
-        "graphMode": "none"
+        "graphMode": "none",
+        "textMode": "value"
       },
-      "id": 1,
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 4,
-        "h": 4
       }
     },
     {
       "type": "stat",
       "title": "Requests / s",
-      "description": "All API requests per second, last minute (health checks and /metrics excluded)",
+      "description": "API requests per second over the last minute (health checks and /metrics excluded)",
       "targets": [
         {
           "refId": "A",
@@ -106,11 +120,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "blue",
                 "value": null
               }
             ]
-          }
+          },
+          "decimals": 1
         },
         "overrides": []
       },
@@ -121,70 +136,25 @@
           ]
         },
         "colorMode": "background",
-        "graphMode": "none"
-      },
-      "id": 2,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 4,
-        "y": 0,
-        "w": 4,
-        "h": 4
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Requests per second by status class",
-      "description": "2xx = success, 4xx = client errors (bad input, no permission, out of stock), 5xx = server errors",
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "sum by (status_class) (rate(http_requests_total[1m]))",
-          "legendFormat": "{{status_class}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "custom": {
-            "fillOpacity": 10,
-            "lineWidth": 1
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
+        "graphMode": "none",
+        "textMode": "value"
       },
       "id": 3,
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 8,
-        "y": 0,
-        "w": 16,
-        "h": 8
       }
     },
     {
       "type": "stat",
       "title": "5xx error rate",
-      "description": "Share of requests that failed with a server error, last 5 minutes. Blank = no traffic.",
+      "description": "Share of requests that failed with a server error, last 5 minutes. No data = no traffic.",
       "targets": [
         {
           "refId": "A",
@@ -216,7 +186,8 @@
                 "value": 5
               }
             ]
-          }
+          },
+          "decimals": 1
         },
         "overrides": []
       },
@@ -227,70 +198,25 @@
           ]
         },
         "colorMode": "background",
-        "graphMode": "none"
+        "graphMode": "none",
+        "textMode": "value"
       },
       "id": 4,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 5,
         "w": 4,
         "h": 4
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Error rate (% of requests)",
-      "description": "4xx = the client's fault (validation, auth, out of stock); 5xx = the server's fault. Some 4xx is normal.",
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "100 * sum by (status_class) (rate(http_requests_total{status_class=~\"4xx|5xx\"}[1m])) / scalar(sum(rate(http_requests_total[1m])))",
-          "legendFormat": "{{status_class}}",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "custom": {
-            "fillOpacity": 10,
-            "lineWidth": 1
-          }
-        },
-        "overrides": []
       },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "id": 5,
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 8,
-        "w": 12,
-        "h": 8
       }
     },
     {
       "type": "stat",
       "title": "p95 latency",
-      "description": "95% of requests finished faster than this, last 5 minutes. Blank = no traffic.",
+      "description": "95% of requests finished faster than this, last 5 minutes. No data = no traffic.",
       "targets": [
         {
           "refId": "A",
@@ -333,29 +259,262 @@
           ]
         },
         "colorMode": "background",
-        "graphMode": "none"
+        "graphMode": "none",
+        "textMode": "value"
       },
-      "id": 6,
+      "id": 5,
+      "gridPos": {
+        "x": 4,
+        "y": 5,
+        "w": 4,
+        "h": 4
+      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 4,
-        "y": 4,
-        "w": 4,
-        "h": 4
       }
     },
     {
       "type": "timeseries",
-      "title": "Latency p50 / p95",
-      "description": "Time from request arrival to response sent. Estimated from histogram buckets, so values are approximate.",
+      "title": "Requests per second by status",
+      "description": "2xx = success. 4xx = rejected by the API (bad input, not logged in, out of stock); some is normal. 5xx = server fault.",
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))",
-          "legendFormat": "p50 (typical)",
+          "expr": "sum by (status_class) (rate(http_requests_total[1m]))",
+          "legendFormat": "{{status_class}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Error rate (% of requests)",
+      "description": "Share of requests that were rejected (4xx) or failed on the server (5xx). 5-minute window. A gap = no traffic for 5+ minutes, so nothing to measure.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by (status_class) (rate(http_requests_total{status_class=~\"4xx|5xx\"}[5m])) / scalar(sum(rate(http_requests_total[5m])))",
+          "legendFormat": "{{status_class}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency (p50 / p95)",
+      "description": "Time from request arrival to response. Estimated from histogram buckets, so approximate. 5-minute window; a gap = no traffic for 5+ minutes.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p50 (typical request)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -363,8 +522,8 @@
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))",
-          "legendFormat": "p95 (slow end)",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))",
+          "legendFormat": "p95 (slowest 5%)",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -375,41 +534,94 @@
         "defaults": {
           "unit": "s",
           "custom": {
-            "fillOpacity": 10,
-            "lineWidth": 1
-          }
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "gradientMode": "opacity",
+            "lineWidth": 2,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50 (typical request)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95 (slowest 5%)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "calcs": []
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       },
-      "id": 7,
+      "id": 8,
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 8
+      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
+      }
+    },
+    {
+      "type": "row",
+      "title": "Business activity (counted only after the database commits)",
+      "collapsed": false,
+      "panels": [],
+      "id": 9,
       "gridPos": {
-        "x": 12,
-        "y": 8,
-        "w": 12,
-        "h": 8
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
       }
     },
     {
       "type": "timeseries",
-      "title": "Sales (last 5 min): completed vs failed",
-      "description": "Sales counted only after the database commits. Failed = rejected, by error code (OUT_OF_STOCK = not enough units).",
+      "title": "Sales per minute: completed vs failed",
+      "description": "Each bar = sales in that minute. Failed = rejected by the API (reasons in the next panel). Exact while the API keeps running.",
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(stocksync_sales_completed_total[5m]))",
+          "expr": "clamp_min(sum (stocksync_sales_completed_total) - sum (stocksync_sales_completed_total offset $__interval), 0) > 0",
           "legendFormat": "completed",
           "datasource": {
             "type": "prometheus",
@@ -418,8 +630,8 @@
         },
         {
           "refId": "B",
-          "expr": "sum by (code) (increase(stocksync_sales_failed_total[5m]))",
-          "legendFormat": "failed: {{code}}",
+          "expr": "clamp_min(sum (stocksync_sales_failed_total) - sum (stocksync_sales_failed_total offset $__interval), 0) > 0",
+          "legendFormat": "failed",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -430,41 +642,154 @@
         "defaults": {
           "unit": "short",
           "custom": {
-            "fillOpacity": 10,
-            "lineWidth": 1
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m",
+      "maxDataPoints": 1440,
+      "id": 10,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 10,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Failed sales by reason",
+      "description": "Failed sales in the selected time range, by reason. OUT_OF_STOCK = not enough units; BAD_REQUEST = invalid input; NOT_FOUND = unknown product; FORBIDDEN = another store; INTERNAL = server fault.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "round(sum by (code) (increase(stocksync_sales_failed_total[$__range])))",
+          "legendFormat": "{{code}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
           }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
         },
-        "tooltip": {
-          "mode": "multi"
+        "orientation": "horizontal",
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "text": {
+          "titleSize": 13,
+          "valueSize": 22
         }
       },
-      "id": 8,
+      "id": 11,
+      "gridPos": {
+        "x": 10,
+        "y": 18,
+        "w": 4,
+        "h": 8
+      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 12,
-        "h": 8
       }
     },
     {
       "type": "timeseries",
-      "title": "Restocks and adjustments (last 5 min)",
-      "description": "Completed restocks (deliveries in) and manual adjustments (counts, damage, theft), counted after commit.",
+      "title": "Restocks and adjustments per minute",
+      "description": "Each bar = completed operations in that minute. Restocks = supplier deliveries to the distribution centre; adjustments = manual corrections (counts, damage).",
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(stocksync_restocks_completed_total[5m]))",
+          "expr": "clamp_min(sum (stocksync_restocks_completed_total) - sum (stocksync_restocks_completed_total offset $__interval), 0) > 0",
           "legendFormat": "restocks",
           "datasource": {
             "type": "prometheus",
@@ -473,7 +798,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum(increase(stocksync_adjustments_completed_total[5m]))",
+          "expr": "clamp_min(sum (stocksync_adjustments_completed_total) - sum (stocksync_adjustments_completed_total offset $__interval), 0) > 0",
           "legendFormat": "adjustments",
           "datasource": {
             "type": "prometheus",
@@ -485,31 +810,79 @@
         "defaults": {
           "unit": "short",
           "custom": {
-            "fillOpacity": 10,
-            "lineWidth": 1
-          }
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "lineWidth": 0,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "decimals": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "restocks"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "adjustments"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
-          "placement": "bottom"
+          "placement": "bottom",
+          "calcs": [
+            "sum"
+          ]
         },
         "tooltip": {
-          "mode": "multi"
+          "mode": "multi",
+          "sort": "desc"
         }
       },
-      "id": 9,
+      "interval": "1m",
+      "maxDataPoints": 1440,
+      "id": 12,
+      "gridPos": {
+        "x": 14,
+        "y": 18,
+        "w": 10,
+        "h": 8
+      },
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 16,
-        "w": 12,
-        "h": 8
       }
     }
   ]
