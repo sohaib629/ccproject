@@ -28,6 +28,15 @@ test("counts requests by method, route template and status class, with latency",
   assert.match(text, /http_request_duration_seconds_bucket\{le="0\.005",method="GET"/);
 });
 
+test("the route label ignores the letter case of the URL", async () => {
+  // Express matches routes case-insensitively, so a caller could otherwise mint a new label per spelling.
+  await api.get("/API/Products/999999", { token: admin });
+  await api.get("/api/pRoDuCtS/999999", { token: admin });
+  const routes = [...(await scrape()).matchAll(/route="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(routes.includes("/api/products/:id"));
+  assert.ok(!routes.some((r) => r !== r.toLowerCase()), `labels with capitals: ${routes.filter((r) => r !== r.toLowerCase())}`);
+});
+
 test("counts requests rejected by the JSON body parser", async () => {
   const count = async () => {
     const m = (await scrape()).match(/http_requests_total\{method="POST",route="unmatched",status_class="4xx"\} (\d+)/);

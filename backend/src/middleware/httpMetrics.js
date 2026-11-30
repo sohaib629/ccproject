@@ -18,7 +18,8 @@ function httpMetrics(req, res, next) {
     get: () => matched,
     set(value) {
       matched = value;
-      if (value) route = req.baseUrl + value.path;
+      // baseUrl keeps the caller's spelling and Express matches case-insensitively; our mount paths are all lowercase.
+      if (value) route = req.baseUrl.toLowerCase() + value.path;
     },
   });
   // shortcut: a request aborted by the client never fires "finish", so it is not counted; add a "close" handler if that matters.
