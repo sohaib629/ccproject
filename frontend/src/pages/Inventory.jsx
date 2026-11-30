@@ -29,6 +29,7 @@ export default function Inventory() {
       const [{ stores }, { products }] = await Promise.all([api("/stores"), api(`/products?${params}`)]);
       setStores(stores);
       setProducts(products);
+      setError(null); // a failed earlier load no longer applies
       // Admins start on the first store (not the distribution centre).
       setActingStoreId((id) => id ?? stores.find((s) => s.kind === "store")?.id ?? stores[0]?.id ?? null);
     } catch (err) {

@@ -28,7 +28,7 @@ export default function History() {
 
   useEffect(() => {
     setRows(null);
-    fetchPage().then((d) => { setRows(d.movements); setNextBefore(d.nextBefore); }).catch((err) => setError(errorMessage(err)));
+    fetchPage().then((d) => { setRows(d.movements); setNextBefore(d.nextBefore); setError(null); }).catch((err) => setError(errorMessage(err)));
   }, [fetchPage]);
 
   async function loadMore() {

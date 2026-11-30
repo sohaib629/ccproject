@@ -19,6 +19,7 @@ export default function Transfers() {
     try {
       const { transfers } = await api(`/transfers${status ? `?status=${status}` : ""}`);
       setTransfers(transfers);
+      setError(null);
     } catch (err) {
       setError(errorMessage(err));
     }
