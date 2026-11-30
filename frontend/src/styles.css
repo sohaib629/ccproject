@@ -59,7 +59,7 @@ code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:
 input, select {
   font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; color: var(--ink);
 }
-input:focus, select:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+input:focus, select:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
 label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 500; font-size: 0.9rem; }
 label.inline { flex-direction: row; align-items: center; gap: 0.5rem; }
 .btn {
