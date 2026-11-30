@@ -5,7 +5,8 @@ const { httpRequestsTotal, httpRequestDuration } = require("../lib/metrics");
 const SKIP = new Set(["/health", "/ready", "/api/health", "/metrics"]);
 
 function httpMetrics(req, res, next) {
-  if (SKIP.has(req.path)) return next();
+  // Express also serves these as /Health or /health/ (case-insensitive, trailing slash allowed).
+  if (SKIP.has(req.path.toLowerCase().replace(/\/+$/, ""))) return next();
   const end = httpRequestDuration.startTimer();
   // baseUrl + route path = full template, e.g. /api/products/:id (req.route.path alone is just "/:id").
   // Express resets req.baseUrl after the router returns (and errors answer from the central handler),

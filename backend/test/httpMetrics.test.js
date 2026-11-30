@@ -63,7 +63,7 @@ test("labels never contain ids or raw URLs", async () => {
 });
 
 test("health, readiness and metrics requests are not counted", async () => {
-  for (const p of ["/health", "/ready", "/api/health"]) await fetch(server.baseUrl + p);
+  for (const p of ["/health", "/ready", "/api/health", "/Health", "/health/", "/READY", "/metrics/"]) await fetch(server.baseUrl + p);
   const text = await scrape();
   for (const p of ["/health", "/ready", "/api/health", "/metrics"]) {
     assert.ok(!text.includes(`route="${p}"`), `${p} should not be in the HTTP metrics`);
