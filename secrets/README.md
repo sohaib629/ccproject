@@ -17,3 +17,10 @@ the backup bucket (see docs/operations.md):
 printf '%s' '<access key>' > secrets/spaces_access_key.txt
 printf '%s' '<secret key>' > secrets/spaces_secret_key.txt
 ```
+
+For the optional monitoring stack (`docker compose --profile monitoring`), also create a
+password for Grafana's `admin` user:
+
+```bash
+openssl rand -hex 16 | tr -d '\n' > secrets/grafana_admin_password.txt
+```
