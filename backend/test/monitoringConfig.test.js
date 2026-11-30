@@ -13,7 +13,7 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
 const dashboardPath = "monitoring/grafana/provisioning/dashboards/stocksync.json";
 const dashboard = JSON.parse(read(dashboardPath));
 const alertsText = read("monitoring/prometheus/alerts.yml");
-const composeText = read("compose.yaml");
+const composeText = read("compose.yaml").replace(/\r\n/g, "\n"); // Windows checkouts (autocrlf) use CRLF
 
 /** Metric names (our own http_* and stocksync_*) used in a piece of PromQL; histogram suffixes mapped to the base name. */
 const metricsIn = (text) =>
