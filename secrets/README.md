@@ -22,5 +22,5 @@ For the optional monitoring stack (`docker compose --profile monitoring`), also 
 password for Grafana's `admin` user:
 
 ```bash
-openssl rand -hex 16 | tr -d '\n' > secrets/grafana_admin_password.txt
+openssl rand -hex 16 | tr -d '\r\n' > secrets/grafana_admin_password.txt
 ```

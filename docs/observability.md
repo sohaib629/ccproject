@@ -21,7 +21,7 @@ cluster is possible follow-up work.
 
 ```bash
 # one-time: a password for Grafana's "admin" user (secrets/ is git-ignored, like the other local secrets)
-openssl rand -hex 16 | tr -d '\n' > secrets/grafana_admin_password.txt
+openssl rand -hex 16 | tr -d '\r\n' > secrets/grafana_admin_password.txt   # no trailing newline or Windows \r: you cannot type those at the login
 
 docker compose --profile monitoring up -d --build --wait    # start everything + monitoring
 docker compose --profile monitoring down                     # stop everything (plain "down" leaves monitoring running)

@@ -97,7 +97,7 @@ catalogue (100 products) and stock are synthetic.
 | Ingress / TLS | **DOKS managed Gateway API** (Cilium) + **cert-manager** + **Let's Encrypt** | Replaces the retired Ingress NGINX; certificates declared in git, renewed automatically |
 | Cloud | **DigitalOcean**: DOKS, Container Registry, Volumes, Spaces, DNS, Monitoring | One provider for compute, storage, images, backups, DNS and alerts |
 | CI/CD | **GitHub Actions**: 5 required checks, automatic deployment after merge | Every change is tested and scanned before it reaches production |
-| Testing | `node:test` (**73 tests**), smoke test, concurrency race script, **k6** load test, Trivy | Tests prove correctness, not just that endpoints respond |
+| Testing | `node:test` (**96 tests**), smoke test, concurrency race script, **k6** load test, Trivy | Tests prove correctness, not just that endpoints respond |
 
 ### Architecture
 
@@ -225,6 +225,23 @@ locks.
   (`monitoring/setup-alerts.sh`).
 - **Application level**: the System page, structured JSON logs (pino), `kubectl top`,
   and HPA metrics.
+- **Application metrics, Prometheus and Grafana**: the API exposes request counts and
+  latency, completed and failed sales, restocks, adjustments, transfer steps and
+  database pool usage at `GET /metrics` (outside `/api`, so it is never routed publicly;
+  counts and timings only, no user data). Optional Prometheus and Grafana containers
+  collect and display them, with four alert rules (API down, server errors, high
+  latency, database pool saturated) that were tested by stopping the API and database.
+  Start them with `docker compose --profile monitoring up -d --build --wait`; plain
+  `docker compose up` is unchanged. **Scope:** the API instrumentation is part of what
+  is deployed, but Prometheus and Grafana run locally only, so the live cluster is not
+  scraped yet. Running them there is possible follow-up work (new Kubernetes manifests,
+  storage, and about 0.1 CPU / 300 MB of memory). Alerts appear on the dashboard and in
+  Prometheus; no notifications are sent. Details, metric list, limits and how the alerts
+  were tested: [docs/observability.md](docs/observability.md).
+
+![Grafana dashboard under load](docs/screenshots/monitoring-dashboard.png)
+
+![Dashboard while the API is stopped: API status DOWN, one alert firing](docs/screenshots/monitoring-alert.png)
 
 ---
 
@@ -323,7 +340,7 @@ data; `docker compose down -v` resets it.
 
 | What | Command |
 |---|---|
-| Integration suite, 73 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test` |
+| Integration suite, 96 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test` |
 | Smoke test (13 checks) | `./tests/smoke-day1.sh` |
 | Last-unit race (20 buyers, 1 unit) | `node tests/concurrency-test.mjs` |
 | Load test for the HPA (the run in Section 5.3) | `BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' VUS=15 LOGIN_RATE=1 HOLD=5m k6 run tests/load/hpa-load.js` |
@@ -356,9 +373,9 @@ backup/      backup and restore-test image (pg_dump → Spaces)
 database/    init/ baseline schema + seed, checks.sql
 frontend/    React app and its nginx Dockerfile
 k8s/         base + minikube/doks overlays, cluster issuers, bootstrap.sh, deploy.sh
-monitoring/  DigitalOcean alerts and uptime check
+monitoring/  DigitalOcean alerts and uptime check; local Prometheus alerts and Grafana dashboard
 tests/       smoke, concurrency and k6 load tests
-docs/        kubernetes, deployment, operations, testing
+docs/        kubernetes, deployment, operations, testing, observability
 .github/     CI and CD workflows
 ```
 
@@ -445,7 +462,7 @@ than accepted without testing.
 - **Frontend verification**: We tested the Admin page, product and user actions,
   role-based access and account deactivation. Manual testing exposed a dialog layout
   issue and a session-handling bug after password resets; both were corrected.
-- **Technical checks**: The project was also validated using 73 automated tests, five CI
+- **Technical checks**: The project was also validated using 96 automated tests, five CI
   checks, deployment smoke tests, concurrency and load testing, restore checks, and
   monitoring evidence.
 - **AI limitation identified**: An estimated cloud cost of about $65/month omitted the
