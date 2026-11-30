@@ -1,5 +1,5 @@
 // Central Prometheus registry. Every metric is registered here so /metrics has one source.
-const client = require("prom-client");
+const client = require("@prometheus-io/client");
 
 const register = new client.Registry();
 
