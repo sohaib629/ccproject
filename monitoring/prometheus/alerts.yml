@@ -1,0 +1,14 @@
+# Prometheus alert rules for the local monitoring stack.
+# Firing alerts appear at http://localhost:9090/alerts. No notifications are sent (that would need Alertmanager).
+# Validate: docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/prometheus:v3.5.0 check rules /p/alerts.yml
+groups:
+  - name: stocksync-api
+    rules:
+      - alert: StockSyncApiDown
+        expr: up{job="stocksync-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "StockSync API is down"
+          description: "Prometheus has not been able to scrape {{ $labels.instance }} for over 1 minute."
