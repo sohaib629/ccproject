@@ -29,6 +29,7 @@ export default function Inventory() {
       const [{ stores }, { products }] = await Promise.all([api("/stores"), api(`/products?${params}`)]);
       setStores(stores);
       setProducts(products);
+      setError(null); // a failed earlier load no longer applies
       // Admins start on the first store (not the distribution centre).
       setActingStoreId((id) => id ?? stores.find((s) => s.kind === "store")?.id ?? stores[0]?.id ?? null);
     } catch (err) {
@@ -70,8 +71,8 @@ export default function Inventory() {
       <div className="page-head">
         <h1>Inventory</h1>
         <div className="toolbar">
-          <input placeholder="Search name or SKU…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <input aria-label="Search products" placeholder="Search name or SKU…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">All categories</option>
             {allCategories.map((c) => <option key={c}>{c}</option>)}
           </select>
