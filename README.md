@@ -97,7 +97,7 @@ catalogue (100 products) and stock are synthetic.
 | Ingress / TLS | **DOKS managed Gateway API** (Cilium) + **cert-manager** + **Let's Encrypt** | Replaces the retired Ingress NGINX; certificates declared in git, renewed automatically |
 | Cloud | **DigitalOcean**: DOKS, Container Registry, Volumes, Spaces, DNS, Monitoring | One provider for compute, storage, images, backups, DNS and alerts |
 | CI/CD | **GitHub Actions**: 5 required checks, automatic deployment after merge | Every change is tested and scanned before it reaches production |
-| Testing | `node:test` (**73 tests**), smoke test, concurrency race script, **k6** load test, Trivy | Tests prove correctness, not just that endpoints respond |
+| Testing | `node:test` (**78 tests**), smoke test, concurrency race script, **k6** load test, Trivy | Tests prove correctness, not just that endpoints respond |
 
 ### Architecture
 
@@ -159,7 +159,8 @@ locks.
 - **Sessions end immediately**: every request re-checks the account, so deactivating
   a user or resetting a password logs them out on all replicas at once.
 - **Login rate limiting**: 10 wrong passwords per 15 minutes. Only wrong credentials
-  count; this rule came from a bug the load test exposed (Section 11).
+  count; this rule came from a bug the load test exposed (Section 11). All API
+  replicas share the count through Redis.
 - **HTTPS** with a Let's Encrypt certificate, HTTP → HTTPS redirect, helmet headers
   and a strict Content-Security-Policy.
 - **Secrets never in git**: Docker secrets locally, Kubernetes Secrets mounted as
@@ -323,7 +324,7 @@ data; `docker compose down -v` resets it.
 
 | What | Command |
 |---|---|
-| Integration suite, 73 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test` |
+| Integration suite, 78 tests, isolated `stocksync_test` database | `cd backend && npm ci && npm test` |
 | Smoke test (13 checks) | `./tests/smoke-day1.sh` |
 | Last-unit race (20 buyers, 1 unit) | `node tests/concurrency-test.mjs` |
 | Load test for the HPA (the run in Section 5.3) | `BASE_URL=https://stocksync.online DEMO_PASSWORD='StockSync!2026' VUS=15 LOGIN_RATE=1 HOLD=5m k6 run tests/load/hpa-load.js` |
@@ -445,7 +446,7 @@ than accepted without testing.
 - **Frontend verification**: We tested the Admin page, product and user actions,
   role-based access and account deactivation. Manual testing exposed a dialog layout
   issue and a session-handling bug after password resets; both were corrected.
-- **Technical checks**: The project was also validated using 73 automated tests, five CI
+- **Technical checks**: The project was also validated using 78 automated tests, five CI
   checks, deployment smoke tests, concurrency and load testing, restore checks, and
   monitoring evidence.
 - **AI limitation identified**: An estimated cloud cost of about $65/month omitted the
