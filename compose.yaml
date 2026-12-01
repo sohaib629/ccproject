@@ -36,6 +36,23 @@ services:
     networks:
       - app-network
 
+  # Login rate limit counts, shared by API replicas. Nothing is saved to disk.
+  # The API does not wait for it: without Redis it counts per replica.
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-ttl"]
+    ports:
+      # Localhost only, for the optional Redis test.
+      - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - app-network
+
   # One-off job: apply database migrations (backend/migrations), then exit.
   # The API starts only after it finished successfully.
   migrate:
@@ -73,6 +90,7 @@ services:
       DB_PASSWORD_FILE: /run/secrets/db_password
       JWT_SECRET_FILE: /run/secrets/jwt_secret
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      REDIS_URL: redis://redis:6379
     secrets:
       - db_password
       - jwt_secret
