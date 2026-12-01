@@ -62,13 +62,13 @@ and `DEPLOY_ENV=doks`.
 - **Single database replica**: PostgreSQL is a single point of failure (the API is
   highly available, the database is not). Nightly backups to Spaces (see
   [operations.md](operations.md)) limit a loss to at most about a day of changes.
-- **Client IP behind the load balancer**: the Network Load Balancer does not pass
-  the browser's IP to the Gateway, so the login rate limit counts attempts per
-  load-balancer/Gateway source rather than per user. The count is therefore kept
-  per address **and account** and shared by all API pods (Redis): 10 wrong
-  passwords for one account block that account for up to 15 minutes, without
-  locking out other users. PROXY protocol or an HTTP (regional) load balancer would
-  restore true per-client counting.
+- **Login limit and client addresses**: the Gateway passes each browser's address
+  to the API (`X-Forwarded-For`, trusted for one hop), so the login rate limit sees
+  real client addresses; the keys in Redis show different public addresses for
+  different users. The count is kept per address **and account** and shared by all
+  API pods: 10 wrong passwords for one account block only that account, from that
+  address, for up to 15 minutes. Users behind one shared address (a campus or
+  office network) still share the count for an account.
 - **Cost while running**: about US$4.20/day (2 nodes, high-availability control
   plane, load balancer, registry, Spaces and 1 GiB volume, plus tax). Delete the cluster, load balancer and volume when the project is graded.
 
