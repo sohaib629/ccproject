@@ -10,6 +10,7 @@ resources:
   - namespace.yaml
   - configmap.yaml
   - postgres.yaml
+  - redis.yaml
   - api.yaml
   - hpa.yaml
   - networkpolicy.yaml
