@@ -1,0 +1,51 @@
+# Prometheus alert rules for the local monitoring stack.
+# Firing alerts appear at http://localhost:9090/alerts. No notifications are sent (that would need Alertmanager).
+# Validate: docker run --rm -v "$PWD/monitoring/prometheus:/p" --entrypoint promtool prom/prometheus:v3.5.0 check rules /p/alerts.yml
+groups:
+  - name: stocksync-api
+    rules:
+      - alert: StockSyncApiDown
+        expr: up{job="stocksync-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "StockSync API is down"
+          description: "Prometheus has not been able to scrape {{ $labels.instance }} for over 1 minute."
+
+      # Both conditions, so one stray error at low traffic (= "100%") or a few errors on a busy API don't fire.
+      - alert: StockSyncHighServerErrorRate
+        expr: |
+          sum(increase(http_requests_total{status_class="5xx"}[5m])) >= 5
+          and
+          sum(rate(http_requests_total{status_class="5xx"}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "StockSync API is returning server errors"
+          description: "More than 5% of requests (and at least 5) failed with a 5xx in the last 5 minutes."
+
+      # Baseline (local): most routes p95 10-35 ms, login ~240 ms (bcrypt). 1 s is far above normal.
+      # The 20-request minimum stops a single slow request at low traffic from being "the p95".
+      - alert: StockSyncHighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 1
+          and
+          sum(increase(http_request_duration_seconds_count[5m])) >= 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "StockSync API is slow"
+          description: "95% latency has been above 1 s for 5 minutes (currently {{ $value | humanizeDuration }})."
+
+      # Every pool connection busy and requests queuing, for 2 minutes straight (a momentary queue during a burst is normal).
+      - alert: StockSyncDbPoolSaturated
+        expr: sum(stocksync_db_pool_waiting_requests) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "StockSync API is waiting for database connections"
+          description: "{{ $value }} request(s) have been queuing for a DB connection for 2 minutes: the pool (DB_POOL_MAX) is too small or the database is slow."

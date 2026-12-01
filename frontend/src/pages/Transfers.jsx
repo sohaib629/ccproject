@@ -19,6 +19,7 @@ export default function Transfers() {
     try {
       const { transfers } = await api(`/transfers${status ? `?status=${status}` : ""}`);
       setTransfers(transfers);
+      setError(null);
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -27,14 +28,15 @@ export default function Transfers() {
   useEffect(() => { load(); }, [load]);
 
   async function act(t, step) {
+    let body;
+    if (step === "cancel") {
+      const reason = window.prompt("Reason for cancelling (optional):");
+      if (reason === null) return; // pressing Cancel on the prompt means "don't cancel the transfer"
+      body = reason.trim() ? { reason: reason.trim() } : {};
+    }
     setBusyId(t.id);
     setError(null);
     try {
-      let body;
-      if (step === "cancel") {
-        const reason = window.prompt("Reason for cancelling (optional):") ?? undefined;
-        body = reason?.trim() ? { reason: reason.trim() } : {};
-      }
       await api(`/transfers/${t.id}/${step}`, { method: "POST", body });
       setNotice(`Transfer #${t.id} ${step === "dispatch" ? "dispatched" : step === "receive" ? "received" : "cancelled"}.`);
       await load();
@@ -50,7 +52,7 @@ export default function Transfers() {
       <div className="page-head">
         <h1>Transfers</h1>
         <div className="toolbar">
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             <option value="requested">Requested</option>
             <option value="in_transit">In transit</option>

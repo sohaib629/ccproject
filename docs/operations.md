@@ -303,7 +303,7 @@ expires. Product and account changes are recorded in the append-only
 
 ### Login rate limit (Redis)
 
-10 wrong passwords per 15 minutes per client IP. All API pods share the count in
+10 wrong passwords per 15 minutes per client IP and account (email). All API pods share the count in
 Redis (`REDIS_URL`). Redis stores nothing on disk, has no password and accepts
 connections only from API pods (NetworkPolicy `redis-ingress`).
 

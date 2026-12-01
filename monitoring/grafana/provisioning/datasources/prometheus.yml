@@ -1,0 +1,12 @@
+# Grafana reads this at startup, so the Prometheus data source exists with no clicking.
+# "prometheus" is the Compose service name. The fixed uid lets the dashboard JSON refer to it.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false

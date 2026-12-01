@@ -1,0 +1,12 @@
+# Tells Grafana to load every dashboard JSON in this folder at startup (and re-scan every 30 s),
+# so the StockSync dashboard appears with no clicking. Dashboards are edited in the JSON, not in the UI.
+apiVersion: 1
+
+providers:
+  - name: StockSync
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards

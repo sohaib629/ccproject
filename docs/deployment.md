@@ -64,9 +64,11 @@ and `DEPLOY_ENV=doks`.
   [operations.md](operations.md)) limit a loss to at most about a day of changes.
 - **Client IP behind the load balancer**: the Network Load Balancer does not pass
   the browser's IP to the Gateway, so the login rate limit counts attempts per
-  load-balancer/Gateway source rather than per user. The count is shared by all
-  API pods (Redis), so 10 wrong passwords from one source block logins from it on
-  every pod for up to 15 minutes. PROXY protocol or an HTTP (regional) load balancer would fix it.
+  load-balancer/Gateway source rather than per user. The count is therefore kept
+  per address **and account** and shared by all API pods (Redis): 10 wrong
+  passwords for one account block that account for up to 15 minutes, without
+  locking out other users. PROXY protocol or an HTTP (regional) load balancer would
+  restore true per-client counting.
 - **Cost while running**: about US$4.20/day (2 nodes, high-availability control
   plane, load balancer, registry, Spaces and 1 GiB volume, plus tax). Delete the cluster, load balancer and volume when the project is graded.
 

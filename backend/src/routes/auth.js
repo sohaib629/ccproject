@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const bcrypt = require("bcryptjs");
-const { rateLimit } = require("express-rate-limit");
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
 const { z } = require("zod");
 const config = require("../config");
 const db = require("../db");
@@ -12,7 +12,7 @@ const { unauthorized, notFound } = require("../lib/errors");
 const router = Router();
 
 // Slow down password guessing: 10 FAILED attempts per 15 minutes per client IP
-// (successful logins are not counted).
+// AND account (successful logins are not counted).
 // With REDIS_URL set the count is shared by all replicas; without it (or while
 // Redis is down) each replica counts separately. See lib/loginLimitStore.js.
 const { store, close: closeLoginLimitStore } = createLoginLimitStore(config.redisUrl);
@@ -25,6 +25,15 @@ const loginLimiter = rateLimit({
   // counted, so a burst of server errors could lock real users out for 15 min.
   skipSuccessfulRequests: true,
   requestWasSuccessful: (req, res) => res.statusCode !== 401,
+  // Key on address + email, not address alone. Behind the DigitalOcean load
+  // balancer every browser arrives from the same address, and with the count
+  // shared in Redis, 10 wrong passwords from ANYONE would lock out EVERY user.
+  // Per account, a typo-prone user locks out only themselves; guessing one
+  // account's password is still limited to 10 tries per 15 minutes.
+  keyGenerator: (req) => {
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase().slice(0, 254) : "";
+    return `${ipKeyGenerator(req.ip)}|${email}`;
+  },
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: { code: "TOO_MANY_ATTEMPTS", message: "Too many login attempts, try again later" } },
