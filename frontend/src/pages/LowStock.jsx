@@ -18,7 +18,7 @@ export default function LowStock() {
 
   const load = useCallback(() => {
     Promise.all([api("/low-stock"), api("/stores")])
-      .then(([{ lowStock }, { stores }]) => { setRows(lowStock); setStores(stores); })
+      .then(([{ lowStock }, { stores }]) => { setRows(lowStock); setStores(stores); setError(null); })
       .catch((err) => setError(errorMessage(err)));
   }, []);
   useEffect(load, [load]);

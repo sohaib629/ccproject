@@ -66,7 +66,7 @@ function Products() {
   return (
     <>
       <div className="toolbar spaced">
-        <input placeholder="Search name or SKU…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input aria-label="Search products" placeholder="Search name or SKU…" value={q} onChange={(e) => setQ(e.target.value)} />
         <label className="inline"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Show deactivated</label>
         <button className="btn primary" onClick={() => setEditing({})}>Add product</button>
       </div>

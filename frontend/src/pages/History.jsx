@@ -28,7 +28,7 @@ export default function History() {
 
   useEffect(() => {
     setRows(null);
-    fetchPage().then((d) => { setRows(d.movements); setNextBefore(d.nextBefore); }).catch((err) => setError(errorMessage(err)));
+    fetchPage().then((d) => { setRows(d.movements); setNextBefore(d.nextBefore); setError(null); }).catch((err) => setError(errorMessage(err)));
   }, [fetchPage]);
 
   async function loadMore() {
@@ -47,12 +47,12 @@ export default function History() {
         <h1>History</h1>
         <div className="toolbar">
           {user.role === "admin" && (
-            <select value={filters.storeId} onChange={(e) => setFilters((f) => ({ ...f, storeId: e.target.value }))}>
+            <select aria-label="Filter by store" value={filters.storeId} onChange={(e) => setFilters((f) => ({ ...f, storeId: e.target.value }))}>
               <option value="">All stores</option>
               {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           )}
-          <select value={filters.type} onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))}>
+          <select aria-label="Filter by type" value={filters.type} onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))}>
             <option value="">All types</option>
             {TYPES.map((t) => <option key={t} value={t}>{t.replace("_", " ")}</option>)}
           </select>
