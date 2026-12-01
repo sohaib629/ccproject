@@ -29,3 +29,19 @@ spec:
         - podSelector: { matchLabels: { app.kubernetes.io/name: db-restore-test } }
       ports:
         - { protocol: TCP, port: 5432 }
+---
+# Redis (login rate limit counts) has no password: only API pods may connect.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-ingress
+  labels: { app.kubernetes.io/part-of: stocksync }
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: redis }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: api } }
+      ports:
+        - { protocol: TCP, port: 6379 }

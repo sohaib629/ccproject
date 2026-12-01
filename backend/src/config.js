@@ -60,6 +60,8 @@ const config = Object.freeze({
     expiresIn: process.env.JWT_EXPIRES_IN || "8h", // one working shift
     issuer: "stocksync-api",
   }),
+  // Shared login rate limit counts. Unset: each replica counts on its own.
+  redisUrl: process.env.REDIS_URL || null,
   // Number of reverse proxies in front of the API (DigitalOcean LB + Gateway).
   // Needed so req.ip is the real client IP for login rate limiting.
   trustProxy: intFromEnv("TRUST_PROXY_HOPS", 0),

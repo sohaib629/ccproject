@@ -14,5 +14,6 @@ data:
   DB_NAME: stocksync
   DB_POOL_MAX: "10"            # x 5 replicas max (HPA) = 50 < max_connections 100
   JWT_EXPIRES_IN: 8h
+  REDIS_URL: redis://redis:6379  # login rate limit counts, shared by all API pods
   TRUST_PROXY_HOPS: "1"        # nginx (or the Gateway) sits in front of the API
   DEPLOY_ENV: kubernetes       # overridden per environment by the overlays

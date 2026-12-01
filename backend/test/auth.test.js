@@ -30,7 +30,7 @@ test("successful logins and malformed requests do not count towards the limit", 
   assert.equal((await attempt("staff.dt@stocksync.dev", "wrong-password")).status, 401);
 });
 
-test("the 10th wrong password is the last one allowed; then 429 for everyone from that address", async () => {
+test("the 10th wrong password is the last one allowed; then 429 for that account from that address", async () => {
   // One wrong attempt was made in the previous test, so 9 more reach the limit.
   for (let i = 0; i < 9; i++) {
     assert.equal((await attempt("staff.dt@stocksync.dev", "wrong-password")).status, 401);
@@ -41,4 +41,12 @@ test("the 10th wrong password is the last one allowed; then 429 for everyone fro
   // Blocked requests do not extend the lockout by counting themselves; the
   // correct password is blocked too until the window ends (by design).
   assert.equal((await attempt("staff.dt@stocksync.dev", "StockSync!2026")).status, 429);
+  // The same account in other spelling is the same key.
+  assert.equal((await attempt(" STAFF.DT@stocksync.dev", "StockSync!2026")).status, 429);
+});
+
+test("a locked-out account does not lock out other users behind the same address", async () => {
+  // All browsers reach the API from the load balancer's address in production.
+  assert.equal((await attempt("manager.dt@stocksync.dev", "StockSync!2026")).status, 200);
+  assert.equal((await attempt("staff.ny@stocksync.dev", "wrong-password")).status, 401);
 });
