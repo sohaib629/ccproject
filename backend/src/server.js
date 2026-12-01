@@ -3,6 +3,7 @@ const config = require("./config");
 const logger = require("./lib/logger");
 const { pool } = require("./db");
 const { createApp } = require("./app");
+const { closeLoginLimitStore } = require("./routes/auth");
 
 const app = createApp();
 const server = app.listen(config.port, () => {
@@ -27,6 +28,7 @@ function shutdown(signal) {
 
   server.close(async () => {
     await pool.end();
+    closeLoginLimitStore();
     logger.info("shutdown complete");
     process.exit(0);
   });
