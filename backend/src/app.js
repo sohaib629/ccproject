@@ -6,8 +6,10 @@ const crypto = require("node:crypto");
 const config = require("./config");
 const logger = require("./lib/logger");
 const { AppError, fromPgError } = require("./lib/errors");
+const httpMetrics = require("./middleware/httpMetrics");
 
 const healthRoutes = require("./routes/health");
+const metricsRoutes = require("./routes/metrics");
 const authRoutes = require("./routes/auth");
 const storeRoutes = require("./routes/stores");
 const userRoutes = require("./routes/users");
@@ -24,6 +26,8 @@ function createApp() {
   app.disable("x-powered-by");
   app.set("trust proxy", config.trustProxy);
   app.use(helmet());
+  // Before the body parser, so requests it rejects (bad JSON, too large) are still counted.
+  app.use(httpMetrics);
   app.use(express.json({ limit: "100kb" }));
 
   // One log line per request, with a request id that is also returned to the
@@ -37,7 +41,7 @@ function createApp() {
         return id;
       },
       // Probes hit these every few seconds; keep them out of the logs.
-      autoLogging: { ignore: (req) => ["/health", "/ready", "/api/health"].includes(req.url) },
+      autoLogging: { ignore: (req) => ["/health", "/ready", "/api/health", "/metrics"].includes(req.url) },
     }),
   );
 
@@ -48,6 +52,7 @@ function createApp() {
   });
 
   app.use(healthRoutes);
+  app.use(metricsRoutes);
   app.use("/api/auth", authRoutes);
   app.use("/api/stores", storeRoutes);
   app.use("/api/users", userRoutes);
