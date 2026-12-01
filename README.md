@@ -91,6 +91,7 @@ catalogue (100 products) and stock are synthetic.
 | Frontend            | **React 19** + Vite 8, served by `nginx-unprivileged` (non-root)                                         | Simple SPA; calls the relative path `/api`, so one build works everywhere               |
 | Backend             | **Node.js 24, Express 5**, `pg` (raw SQL), zod, bcryptjs, jsonwebtoken, helmet, express-rate-limit, pino | Stateless REST API; raw SQL keeps transaction behaviour explicit                        |
 | Database            | **PostgreSQL 18** + numbered migrations                                                                  | Constraints, triggers, row locks and transactions provide the guarantees                |
+| Login limit         | **Redis 8**, in memory only (no disk, no password, API pods only)                                        | Shares failed-login counts across all API replicas; logins keep working if it is down   |
 | Containers          | **Docker**, multi-stage images for `linux/amd64`                                                         | Same images on a Mac (M3) and in the cloud                                              |
 | Local orchestration | **Docker Compose** with secrets, healthchecks, a named volume and a migration service                    | One command starts the full stack                                                       |
 | Kubernetes          | **minikube** locally, **DOKS** (1.37) in the cloud, **Kustomize** base + overlays                        | One set of manifests for every environment                                              |
@@ -105,7 +106,8 @@ catalogue (100 products) and stock are synthetic.
 
 The API is **stateless**: all persistent data lives in PostgreSQL, so any replica can
 serve any request and correctness comes from database transactions, not in-memory
-locks.
+locks. The only other state is in Redis: failed-login counts that expire after 15
+minutes. Losing them only resets the login limit, so Redis needs no volume or backup.
 
 ### Data model
 
@@ -410,11 +412,12 @@ Kubernetes 1.37, 2 × `s-2vcpu-4gb` nodes.
 | Images        | Container Registry; tags are git commits; pulled with a registry Secret     |
 | Ingress / TLS | Gateway API → Network Load Balancer; cert-manager + Let's Encrypt (HTTP-01) |
 | Storage       | StatefulSet `postgres` with a PVC → DigitalOcean Volume                     |
+| Login limit   | Deployment `redis` (in memory, no volume), reachable only from API pods     |
 | Backups       | Spaces bucket `stocksync-backups`                                           |
 | DNS           | DigitalOcean DNS for `stocksync.online`                                     |
 | Monitoring    | node alerts (by cluster tag), uptime check with down and TLS alerts         |
 
-The same base manifests run on minikube and DOKS. The `doks` overlay only adds the
+The same base manifests (including Redis) run on minikube and DOKS. The `doks` overlay only adds the
 Gateway, routes, certificate, backup CronJobs and registry pull Secret.
 
 ### 8.3 Deployment instructions
@@ -504,8 +507,8 @@ deployment, documentation, and coordination.
 - **The load test found real bugs.** The first k6 run scaled the API to 5 replicas, but
   3.5% of requests failed. (1) Probes used the default 1-second timeout, so CPU-throttled
   pods flapped out of the Service and one was restarted. (2) The rate limiter counted
-  every non-2xx login, including server errors and its own 429s, and all traffic arrives
-  from the load balancer's address, so a few errors locked **everyone** out. After the
+  every non-2xx login, including server errors and its own 429s, and all the load-test
+  traffic came from one address, so a few errors locked **everyone** out. After the
   fixes (and new tests), the next run at the same load had no restarts and 0.57% errors
   but p95 3.87 s: all 5 pods were at their CPU limit, a capacity limit rather than a bug.
   At a load within capacity, both thresholds passed.
@@ -548,6 +551,10 @@ deployment, documentation, and coordination.
 - The demo accounts, including the administrator, share a public password so that
   anyone can try the system; anyone could also change the demo data. Nightly
   backups allow it to be restored.
+- Redis is a single in-memory pod: a restart clears the login counts (harmless,
+  they expire after 15 minutes anyway) and each API pod logs "Redis unavailable"
+  for a few seconds at startup before it connects. Its public image is not part of
+  the Trivy scan, which covers only our three images.
 - The JWT lives in `sessionStorage`; an httpOnly cookie would resist XSS better but
   needs CSRF protection. The strict CSP reduces the risk.
 

@@ -75,7 +75,7 @@ but 3.5% of requests failed (57% of logins). Two causes, both fixed:
    6 failures (liveness).
 2. *Rate limiter counted the wrong things.* Every non-2xx login answer counted
    towards the 10-attempt limit, including 5xx from overloaded pods and the 429s
-   themselves, and all traffic arrives from the load balancer's address. A few
+   themselves, and all the load-test traffic came from one address. A few
    errors therefore locked *everyone* out for 15 minutes. Now only wrong
    credentials (401) count (`backend/test/auth.test.js`).
 
