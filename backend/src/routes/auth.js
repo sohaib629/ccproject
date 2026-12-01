@@ -2,7 +2,9 @@ const { Router } = require("express");
 const bcrypt = require("bcryptjs");
 const { rateLimit } = require("express-rate-limit");
 const { z } = require("zod");
+const config = require("../config");
 const db = require("../db");
+const { createLoginLimitStore } = require("../lib/loginLimitStore");
 const { signToken, authenticate } = require("../middleware/auth");
 const { parse } = require("../lib/validate");
 const { unauthorized, notFound } = require("../lib/errors");
@@ -11,9 +13,11 @@ const router = Router();
 
 // Slow down password guessing: 10 FAILED attempts per 15 minutes per client IP
 // (successful logins are not counted).
-// Limitation: counters live in each replica's memory, so with N replicas an
-// attacker gets up to N x 10 attempts. A shared store (e.g. Redis) would fix it.
+// With REDIS_URL set the count is shared by all replicas; without it (or while
+// Redis is down) each replica counts separately. See lib/loginLimitStore.js.
+const { store, close: closeLoginLimitStore } = createLoginLimitStore(config.redisUrl);
 const loginLimiter = rateLimit({
+  store,
   windowMs: 15 * 60 * 1000,
   limit: 10,
   // Count only WRONG CREDENTIALS (401). Without this, any non-2xx answer
@@ -85,3 +89,4 @@ function toPublicUser(u) {
 }
 
 module.exports = router;
+module.exports.closeLoginLimitStore = closeLoginLimitStore;
