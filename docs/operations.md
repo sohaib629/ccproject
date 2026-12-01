@@ -300,3 +300,18 @@ Deactivating a user or resetting a password (`users.token_version`) ends that
 user's sessions on every replica immediately, instead of when the 8-hour token
 expires. Product and account changes are recorded in the append-only
 `admin_audit` table (who, when, what; never passwords).
+
+### Login rate limit (Redis)
+
+10 wrong passwords per 15 minutes per client IP. All API pods share the count in
+Redis (`REDIS_URL`). Redis stores nothing on disk, has no password and accepts
+connections only from API pods (NetworkPolicy `redis-ingress`).
+
+If Redis is unreachable, logins keep working and each pod counts on its own; the
+API logs `Redis unavailable` and later `Redis available again`. Restarting Redis
+resets the shared counts.
+
+```bash
+kubectl -n stocksync get deploy redis
+kubectl -n stocksync exec deploy/redis -- redis-cli --scan --pattern 'stocksync:login:*'
+```
